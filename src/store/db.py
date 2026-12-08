@@ -699,7 +699,8 @@ def process_paid_event(
         if checkout["status"] not in {"creating", "open"}:
             review_reasons.append(f"Paid after the checkout was {checkout['status']}.")
         reservations = conn.execute(
-            "SELECT r.*,i.sku FROM inventory_reservations r "
+            "SELECT r.*,btrim(i.product_name || ' ' || i.variant_name) AS label "
+            "FROM inventory_reservations r "
             "JOIN checkout_items i USING (checkout_id,variant_id) "
             "WHERE r.checkout_id=%s ORDER BY r.variant_id FOR UPDATE OF r",
             (checkout_id,),
@@ -724,7 +725,7 @@ def process_paid_event(
             ).fetchone()["quantity"]
             if taken < quantity:
                 review_reasons.append(
-                    f"Oversold {reservation['sku']} by {quantity - taken}."
+                    f"Oversold {reservation['label']} by {quantity - taken}."
                 )
         now = utc_now()
         conn.execute(
