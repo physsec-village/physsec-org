@@ -109,7 +109,9 @@ openssl x509 -req -sha256 -days 730 -in client.csr \
 ### Rolling it out
 
 Order matters: once nginx requires the certificate, every request that
-Cloudflare sends without it fails.
+Cloudflare sends without it fails. Authenticated origin pulls only apply to
+HTTPS connections from Cloudflare, so the zone's SSL/TLS mode must be Full or
+Full (strict).
 
 1. Upload `client.pem` and `client.key` as the zone-level certificate for the
    `physsec.org` zone (dashboard: SSL/TLS, Origin Server, Authenticated Origin
@@ -118,9 +120,22 @@ Cloudflare sends without it fails.
    `PUT /zones/{zone_id}/origin_tls_client_auth/settings` with
    `{"enabled": true}`). Cloudflare then presents the certificate; nginx
    ignores it until it asks for one, so this step changes nothing yet.
-3. Add `cloudflare-origin-pull-ca.pem` to the `physsec-oci` `website` role and
-   re-run it, so it installs the CA and these vhosts and reloads nginx.
-4. Check: the site and both forms work through Cloudflare, and a request
+3. Set up a Cloudflare notification for the zone-level authenticated origin
+   pull certificate expiring (Notifications, Add). Cloudflare does not warn
+   about it otherwise.
+4. Confirm Cloudflare presents the certificate before nginx requires it. On
+   the web host, install the CA and temporarily edit each live vhost: set
+   `ssl_verify_client optional;` and add
+   `add_header X-Origin-Pull $ssl_client_verify always;` to the HTTPS server
+   blocks, then `sudo nginx -t && sudo systemctl reload nginx`. Through
+   Cloudflare, an uncached request such as
+   `curl -sI "https://physsec.org/?origin-pull=$RANDOM"` (and the same for
+   `dev.physsec.org`) must show `x-origin-pull: SUCCESS`. Cloudflare may take
+   a few minutes to start presenting the certificate.
+5. Add `cloudflare-origin-pull-ca.pem` to the `physsec-oci` `website` role and
+   re-run it. It installs the CA and these vhosts, which replaces the
+   temporary edits and enforces the certificate.
+6. Check: the site and both forms work through Cloudflare, and a request
    straight to the origin is refused, e.g.
    `curl -sk --resolve physsec.org:443:<origin-ip> https://physsec.org/`
    returns `400 No required SSL certificate was sent`.
@@ -132,7 +147,7 @@ the certificate.
 ### Renewing the client certificate
 
 The client certificate expires after 730 days. Nginx drops every request once
-it does, and Cloudflare emails 30 and 14 days before. Issue a new client
+it does; the notification from step 3 of the rollout warns ahead of time. Issue a new client
 certificate from the same CA (the second half of the commands above), upload
 it, wait until Cloudflare shows it as active, then delete the old one. The
 origin does not change, because it trusts the CA rather than the client
