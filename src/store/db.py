@@ -8,6 +8,7 @@ as their provider idempotency key.
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import uuid
 from collections.abc import Iterator, Mapping, Sequence
@@ -31,6 +32,7 @@ from .models import (
     VariantUpdate,
 )
 
+logger = logging.getLogger(__name__)
 MEDIA_DIR = os.getenv("STORE_MEDIA_DIR", "data/media")
 SCHEMA_VERSION = 5
 _pool: ConnectionPool | None = None
@@ -682,8 +684,6 @@ def process_paid_event(
         if checkout["status"] == "paid":
             _event_done(conn, event_id)
             return "duplicate"
-        if checkout["status"] not in {"creating", "open"}:
-            raise CheckoutConflict(f"Paid checkout is {checkout['status']}.")
         if checkout["stripe_session_id"] not in {None, session_id}:
             raise CheckoutConflict("Stripe session does not match checkout.")
         currency = str(session.get("currency") or "").lower()
@@ -692,33 +692,46 @@ def process_paid_event(
             raise CheckoutConflict("Stripe session is not paid.")
         if currency != checkout["currency"] or subtotal != checkout["subtotal_cents"]:
             raise CheckoutConflict("Stripe totals do not match checkout snapshot.")
+        # The customer has been charged, so the order is always recorded. A
+        # payment that lands after the reservation was released takes whatever
+        # stock is still free; any shortfall is flagged for manual review.
+        review_reasons = []
+        if checkout["status"] not in {"creating", "open"}:
+            review_reasons.append(f"Paid after the checkout was {checkout['status']}.")
         reservations = conn.execute(
-            "SELECT * FROM inventory_reservations WHERE checkout_id=%s "
+            "SELECT variant_id FROM inventory_reservations WHERE checkout_id=%s "
             "ORDER BY variant_id FOR UPDATE",
             (checkout_id,),
         ).fetchall()
-        if not reservations or any(row["state"] != "active" for row in reservations):
-            raise CheckoutConflict("Inventory reservation is not active.")
+        if not reservations:
+            raise CheckoutConflict("Paid checkout has no inventory reservation.")
         conn.execute(
             "SELECT id FROM variants WHERE id = ANY(%s) ORDER BY id FOR UPDATE",
             ([row["variant_id"] for row in reservations],),
         ).fetchall()
-        for reservation in reservations:
-            changed = conn.execute(
-                "UPDATE variants SET stock_on_hand=stock_on_hand-%s "
-                "WHERE id=%s AND stock_on_hand>=%s",
-                (
-                    reservation["quantity"],
-                    reservation["variant_id"],
-                    reservation["quantity"],
-                ),
-            ).rowcount
-            if changed != 1:
-                raise CheckoutConflict("Reserved inventory cannot be consumed.")
+        # An active reservation owns its stock. A released one may only take
+        # what other shoppers' active reservations have not claimed.
+        shortfalls = conn.execute(
+            "WITH take AS (SELECT v.id,r.quantity AS wanted,"
+            "btrim(i.product_name || ' ' || i.variant_name) AS label,"
+            "GREATEST(0,LEAST(r.quantity,CASE WHEN r.state='active' "
+            f"THEN v.stock_on_hand ELSE {_available_sql('v')} END))::int AS quantity "
+            "FROM inventory_reservations r "
+            "JOIN variants v ON v.id=r.variant_id "
+            "JOIN checkout_items i USING (checkout_id,variant_id) "
+            "WHERE r.checkout_id=%s) "
+            "UPDATE variants SET stock_on_hand=stock_on_hand-take.quantity "
+            "FROM take WHERE variants.id=take.id "
+            "RETURNING take.id,take.label,take.wanted-take.quantity AS short",
+            (checkout_id,),
+        ).fetchall()
+        for row in sorted(shortfalls, key=lambda row: row["id"]):
+            if row["short"]:
+                review_reasons.append(f"Oversold {row['label']} by {row['short']}.")
         now = utc_now()
         conn.execute(
             "UPDATE inventory_reservations SET state='consumed',finalized_at=%s "
-            "WHERE checkout_id=%s AND state='active'",
+            "WHERE checkout_id=%s",
             (now, checkout_id),
         )
         payment_intent = _object_id(session.get("payment_intent"))
@@ -734,8 +747,9 @@ def process_paid_event(
             "email,shipping_json,currency,amount_subtotal_cents,"
             "amount_shipping_cents,amount_tax_cents,amount_total_cents,"
             "payment_state,fulfillment_state,review_state,refund_state,"
-            "created_at,paid_at,updated_at) "
-            "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'paid','unfulfilled','clear','none',%s,%s,%s)",
+            "review_reason,created_at,paid_at,updated_at) "
+            "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'paid','unfulfilled',%s,'none',"
+            "%s,%s,%s,%s)",
             (
                 order_id,
                 checkout_id,
@@ -748,6 +762,8 @@ def process_paid_event(
                 int(total_details.get("amount_shipping") or 0),
                 int(total_details.get("amount_tax") or 0),
                 total,
+                "needs_review" if review_reasons else "clear",
+                " ".join(review_reasons)[:500] or None,
                 now,
                 now,
                 now,
@@ -765,7 +781,14 @@ def process_paid_event(
             (session_id, payment_intent, now, checkout_id),
         )
         _event_done(conn, event_id)
-        return order_id
+    if review_reasons:
+        logger.warning(
+            "store_order_needs_review order_id=%s checkout_id=%s reason=%s",
+            order_id,
+            checkout_id,
+            " ".join(review_reasons),
+        )
+    return order_id
 
 
 def process_expired_event(

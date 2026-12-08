@@ -261,43 +261,118 @@ def test_payment_and_expiry_cleanup_are_serialized(catalog_factory):
     checkout = db.reserve_checkout([{"variant_id": variant_id, "qty": 1}])
     db.attach_stripe_session(checkout["id"], "cs_test_paid")
 
-    def pay():
-        try:
-            return db.process_paid_event("evt_race", _paid_session(checkout))
-        except db.CheckoutConflict:
-            return "conflict"
-
     with ThreadPoolExecutor(max_workers=2) as pool:
-        payment = pool.submit(pay)
+        payment = pool.submit(
+            db.process_paid_event, "evt_race", _paid_session(checkout)
+        )
         cleanup = pool.submit(
             db.cleanup_expired_reservations,
             now=datetime.now(UTC) + timedelta(hours=1),
         )
-    payment_result, cleanup_count = payment.result(), cleanup.result()
+    order_id, cleanup_count = payment.result(), cleanup.result()
 
+    # Whichever side wins the checkout lock, the charged customer gets exactly
+    # one order and the single unit of stock is taken exactly once.
     with db.connection() as conn:
-        state = conn.execute(
+        checkout_row = conn.execute(
             "SELECT status FROM checkouts WHERE id=%s", (checkout["id"],)
-        ).fetchone()["status"]
-        orders = conn.execute("SELECT COUNT(*) AS count FROM orders").fetchone()[
-            "count"
-        ]
+        ).fetchone()
+        orders = conn.execute("SELECT id,review_state FROM orders").fetchall()
         reservation = conn.execute(
             "SELECT state FROM inventory_reservations WHERE checkout_id=%s",
             (checkout["id"],),
-        ).fetchone()["state"]
+        ).fetchone()
+        stock = conn.execute(
+            "SELECT stock_on_hand FROM variants WHERE id=%s", (variant_id,)
+        ).fetchone()
+    assert checkout_row["status"] == "paid"
+    assert [order["id"] for order in orders] == [order_id]
+    assert orders[0]["review_state"] == (
+        "needs_review" if cleanup_count else "clear"
+    )
+    assert reservation["state"] == "consumed"
+    assert stock["stock_on_hand"] == 0
 
-    if state == "paid":
-        assert payment_result != "conflict"
-        assert (cleanup_count, orders, reservation) == (0, 1, "consumed")
-    else:
-        assert (payment_result, cleanup_count, state, orders, reservation) == (
-            "conflict",
-            1,
-            "expired",
-            0,
-            "released",
+
+def _order(order_id):
+    with db.connection() as conn:
+        return conn.execute(
+            "SELECT review_state,review_reason FROM orders WHERE id=%s", (order_id,)
+        ).fetchone()
+
+
+def _stock(variant_id):
+    with db.connection() as conn:
+        return conn.execute(
+            "SELECT stock_on_hand FROM variants WHERE id=%s", (variant_id,)
+        ).fetchone()["stock_on_hand"]
+
+
+def test_late_paid_event_after_cleanup_takes_the_released_stock(catalog_factory):
+    variant_id = _database(catalog_factory)
+    checkout = db.reserve_checkout([{"variant_id": variant_id, "qty": 1}])
+    db.attach_stripe_session(checkout["id"], "cs_test_paid")
+    db.cleanup_expired_reservations(now=datetime.now(UTC) + timedelta(hours=1))
+    session = _paid_session(checkout)
+
+    order_id = db.process_paid_event("evt_late", session)
+
+    assert db.process_paid_event("evt_late_again", session) == "duplicate"
+    assert _order(order_id) == {
+        "review_state": "needs_review",
+        "review_reason": "Paid after the checkout was expired.",
+    }
+    assert _stock(variant_id) == 0
+    assert db.get_checkout(checkout["id"])["status"] == "paid"
+
+
+def test_late_paid_event_for_resold_stock_is_flagged_as_oversold(catalog_factory):
+    variant_id = _database(catalog_factory, stock=2)
+    late = db.reserve_checkout([{"variant_id": variant_id, "qty": 2}])
+    db.attach_stripe_session(late["id"], "cs_test_paid")
+    db.cleanup_expired_reservations(now=datetime.now(UTC) + timedelta(hours=1))
+    # Another shopper now holds one of the two released units.
+    other = db.reserve_checkout([{"variant_id": variant_id, "qty": 1}])
+    db.attach_stripe_session(other["id"], "cs_test_other")
+
+    late_session = _paid_session(late) | {"amount_subtotal": 5000, "amount_total": 5000}
+    late_order = db.process_paid_event("evt_late", late_session)
+
+    assert _order(late_order) == {
+        "review_state": "needs_review",
+        "review_reason": (
+            "Paid after the checkout was expired. Oversold RFID Test Tool by 1."
+        ),
+    }
+    assert _stock(variant_id) == 1
+    # The other shopper's reservation is intact and their order needs no review.
+    other_session = _paid_session(other) | {
+        "id": "cs_test_other",
+        "payment_intent": "pi_test_other",
+    }
+    other_order = db.process_paid_event("evt_other", other_session)
+    assert _order(other_order)["review_state"] == "clear"
+    assert _stock(variant_id) == 0
+
+
+def test_late_paid_event_must_still_match_the_checkout(catalog_factory):
+    variant_id = _database(catalog_factory)
+    checkout = db.reserve_checkout([{"variant_id": variant_id, "qty": 1}])
+    db.attach_stripe_session(checkout["id"], "cs_test_paid")
+    db.cleanup_expired_reservations(now=datetime.now(UTC) + timedelta(hours=1))
+
+    with pytest.raises(db.CheckoutConflict, match="does not match"):
+        db.process_paid_event(
+            "evt_wrong_session", _paid_session(checkout) | {"id": "cs_other"}
         )
+    with pytest.raises(db.CheckoutConflict, match="totals"):
+        db.process_paid_event(
+            "evt_wrong_total", _paid_session(checkout) | {"amount_subtotal": 1}
+        )
+    with db.connection() as conn:
+        assert conn.execute("SELECT COUNT(*) AS count FROM orders").fetchone() == {
+            "count": 0
+        }
 
 
 def test_failed_paid_event_rolls_back_then_can_be_recorded(catalog_factory):
@@ -692,8 +767,6 @@ def test_expired_webhook_releases_once_and_does_not_restock(catalog_factory):
     assert db.process_expired_event("evt_expired", session) == "expired"
     assert db.process_expired_event("evt_expired", session) == "duplicate"
     assert db.get_product_by_slug("rfid-test-tool")["variants"][0]["available_stock"] == 1
-    with pytest.raises(db.CheckoutConflict):
-        db.process_paid_event("evt_too_late", _paid_session(checkout))
 def _signed_webhook(event, secret="whsec_test"):
     payload = json.dumps(event).encode()
     timestamp = int(time.time())
@@ -742,6 +815,34 @@ def test_webhook_http_handles_real_signed_stripe_events(catalog_factory, monkeyp
         orders = conn.execute("SELECT COUNT(*) AS count FROM orders").fetchone()
     assert states == {"evt_signed_paid": "processed", "evt_signed_charge": "ignored"}
     assert orders["count"] == 1
+
+
+def test_webhook_http_accepts_a_paid_event_after_cleanup(
+    catalog_factory, monkeypatch, caplog
+):
+    variant_id = _database(catalog_factory)
+    monkeypatch.setenv("STRIPE_WEBHOOK_SECRET", "whsec_test")
+    checkout = db.reserve_checkout([{"variant_id": variant_id, "qty": 1}])
+    db.attach_stripe_session(checkout["id"], "cs_test_paid")
+    db.cleanup_expired_reservations(now=datetime.now(UTC) + timedelta(hours=1))
+    payload, headers = _signed_webhook(
+        {
+            "id": "evt_late_http",
+            "object": "event",
+            "type": "checkout.session.completed",
+            "created": 123,
+            "data": {"object": {"object": "checkout.session", **_paid_session(checkout)}},
+        }
+    )
+
+    with caplog.at_level("WARNING", logger="src.store.db"):
+        response = TestClient(app).post(
+            "/store/webhook", content=payload, headers=headers
+        )
+
+    assert response.status_code == 200, response.text
+    assert "store_order_needs_review" in caplog.text
+    assert db.admin_review_count() == 1
 
 
 def test_webhook_http_logs_unexpected_failures_as_json(
