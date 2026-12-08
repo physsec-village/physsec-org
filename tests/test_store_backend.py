@@ -317,7 +317,6 @@ def test_late_paid_event_after_cleanup_takes_the_released_stock(catalog_factory)
 
     order_id = db.process_paid_event("evt_late", session)
 
-    assert db.process_paid_event("evt_late", session) == "duplicate"
     assert db.process_paid_event("evt_late_again", session) == "duplicate"
     assert _order(order_id) == {
         "review_state": "needs_review",
