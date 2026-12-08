@@ -55,14 +55,90 @@ unexpected server block.
 The production virtual host redirects HTTP and `www.physsec.org` requests to
 the canonical `https://physsec.org` origin. It proxies the apex domain to the
 `psv_production` upstream, the loopback port on which Compose publishes the
-active colour. It also replaces `X-Forwarded-For` with `$remote_addr` instead of
-using `$proxy_add_x_forwarded_for`. That difference is intentional: the app
-trusts nginx's forwarded address for rate limiting, so nginx must discard any
-client-supplied forwarding chain.
+active colour. It also replaces `X-Forwarded-For` with the visitor address
+(see below) instead of using `$proxy_add_x_forwarded_for`. That difference is
+intentional: the app trusts nginx's forwarded address for rate limiting and
+Turnstile siteverify, so nginx must discard any client-supplied forwarding
+chain.
 
 The dev virtual host redirects HTTP to `https://dev.physsec.org`, proxies to
 the `psv_dev` upstream, sends `X-Robots-Tag: noindex, nofollow`, and serves a
 disallow-all `robots.txt`.
+
+## Cloudflare authenticated origin pulls
+
+Both domains are proxied through Cloudflare, so nginx's TCP peer is a
+Cloudflare edge, not the visitor. Every HTTPS server block sets
+`ssl_verify_client on` with
+`ssl_client_certificate /etc/nginx/host-certs/cloudflare-origin-pull-ca.pem`, so
+nginx answers `400` to any request whose client did not present a certificate
+signed by our own origin-pull CA, before anything reaches the app. Only Cloudflare holds that certificate, so for a verified
+connection nginx forwards `CF-Connecting-IP` as `X-Real-IP` and
+`X-Forwarded-For`; the `map` at the top of each vhost falls back to
+`$remote_addr` for anything else. There is no list of Cloudflare IP ranges to
+keep current, and nobody can reach the origin directly around Cloudflare.
+
+This uses **zone-level** authenticated origin pulls with our own certificate.
+Do not use Cloudflare's global origin-pull certificate: it is shared by every
+Cloudflare account, so anyone could point their own zone at this origin and
+pass verification with a forged `CF-Connecting-IP`.
+
+The origin only needs the CA certificate, which is public. The CA key and the
+client key stay out of the repository and off the web host; the client key is
+uploaded to Cloudflare only. The `physsec-oci` `website` role installs the CA
+certificate with the other host certificates.
+
+### Creating the certificates
+
+```bash
+# Origin-pull CA. Keep ca.key offline; it is only needed to issue client certs.
+openssl req -x509 -newkey rsa:4096 -sha256 -nodes -days 3650 \
+  -subj "/CN=physsec.org Cloudflare origin-pull CA" \
+  -keyout ca.key -out cloudflare-origin-pull-ca.pem
+
+# Client (leaf) certificate that Cloudflare presents to the origin.
+openssl req -newkey rsa:2048 -sha256 -nodes \
+  -subj "/CN=Cloudflare origin pull for physsec.org" \
+  -keyout client.key -out client.csr
+printf 'basicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=clientAuth\n' > client.ext
+openssl x509 -req -sha256 -days 730 -in client.csr \
+  -CA cloudflare-origin-pull-ca.pem -CAkey ca.key -CAcreateserial \
+  -extfile client.ext -out client.pem
+```
+
+### Rolling it out
+
+Order matters: once nginx requires the certificate, every request that
+Cloudflare sends without it fails.
+
+1. Upload `client.pem` and `client.key` as the zone-level certificate for the
+   `physsec.org` zone (dashboard: SSL/TLS, Origin Server, Authenticated Origin
+   Pulls, Zone-level; or `POST /zones/{zone_id}/origin_tls_client_auth`).
+2. Turn zone-level authenticated origin pulls on (the Zone-level toggle, or
+   `PUT /zones/{zone_id}/origin_tls_client_auth/settings` with
+   `{"enabled": true}`). Cloudflare then presents the certificate; nginx
+   ignores it until it asks for one, so this step changes nothing yet.
+3. Add `cloudflare-origin-pull-ca.pem` to the `physsec-oci` `website` role and
+   re-run it, so it installs the CA and these vhosts and reloads nginx.
+4. Check: the site and both forms work through Cloudflare, and a request
+   straight to the origin is refused, e.g.
+   `curl -sk --resolve physsec.org:443:<origin-ip> https://physsec.org/`
+   returns `400 No required SSL certificate was sent`.
+
+To roll back, re-run the role with the previous vhosts. Turning zone-level
+pulls off in Cloudflare alone does not help, because nginx would still require
+the certificate.
+
+### Renewing the client certificate
+
+The client certificate expires after 730 days. Nginx drops every request once
+it does, and Cloudflare emails 30 and 14 days before. Issue a new client
+certificate from the same CA (the second half of the commands above), upload
+it, wait until Cloudflare shows it as active, then delete the old one. The
+origin does not change, because it trusts the CA rather than the client
+certificate. The CA itself lasts ten years; replacing it means installing the
+new CA on the origin (a file may hold both CAs during the switch) before
+uploading a client certificate it signed.
 
 ## Content Security Policy rollout
 
