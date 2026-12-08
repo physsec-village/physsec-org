@@ -124,10 +124,13 @@ Full (strict).
    pull certificate expiring (Notifications, Add). Cloudflare does not warn
    about it otherwise.
 4. Confirm Cloudflare presents the certificate before nginx requires it. On
-   the web host, install the CA and temporarily edit each live vhost: set
-   `ssl_verify_client optional;` and add
-   `add_header X-Origin-Pull $ssl_client_verify always;` to the HTTPS server
-   blocks, then `sudo nginx -t && sudo systemctl reload nginx`. Through
+   the web host, install the CA at
+   `/etc/nginx/host-certs/cloudflare-origin-pull-ca.pem` and temporarily edit
+   each live vhost: add
+   `ssl_client_certificate /etc/nginx/host-certs/cloudflare-origin-pull-ca.pem;`,
+   `ssl_verify_client optional;` and
+   `add_header X-Origin-Pull $ssl_client_verify always;` to every HTTPS server
+   block, then `sudo nginx -t && sudo systemctl reload nginx`. Through
    Cloudflare, an uncached request such as
    `curl -sI "https://physsec.org/?origin-pull=$RANDOM"` (and the same for
    `dev.physsec.org`) must show `x-origin-pull: SUCCESS`. Cloudflare may take
