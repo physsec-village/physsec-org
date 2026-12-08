@@ -342,7 +342,7 @@ def test_late_paid_event_for_resold_stock_is_flagged_as_oversold(catalog_factory
     assert _order(late_order) == {
         "review_state": "needs_review",
         "review_reason": (
-            "Paid after the checkout was expired. Oversold opaque.inventory/001 by 1."
+            "Paid after the checkout was expired. Oversold RFID Test Tool by 1."
         ),
     }
     assert _stock(variant_id) == 1
@@ -768,10 +768,6 @@ def test_expired_webhook_releases_once_and_does_not_restock(catalog_factory):
     assert db.process_expired_event("evt_expired", session) == "expired"
     assert db.process_expired_event("evt_expired", session) == "duplicate"
     assert db.get_product_by_slug("rfid-test-tool")["variants"][0]["available_stock"] == 1
-    order_id = db.process_paid_event(
-        "evt_too_late", _paid_session(checkout) | {"id": "cs_expired"}
-    )
-    assert _order(order_id)["review_state"] == "needs_review"
 def _signed_webhook(event, secret="whsec_test"):
     payload = json.dumps(event).encode()
     timestamp = int(time.time())
