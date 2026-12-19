@@ -30,14 +30,13 @@ document.querySelectorAll(".guide-features strong").forEach((heading, i) => {
         if (selected === button) {
             selected = null;
             detail.remove();
-            heroCard.src = cardURL;
             return;
         }
 
         selected = button;
         button.setAttribute("aria-pressed", "true");
         const number = i + 1;
-        heroCard.src = card.src = cardURL + "#tool-" + number;
+        card.src = cardURL + "#tool-" + number;
         card.alt = button.textContent + " highlighted on the wallet card";
         caption.textContent = String(number).padStart(2, "0") + " / " + button.textContent;
         positionCard();
