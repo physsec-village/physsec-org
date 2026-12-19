@@ -156,7 +156,12 @@ def test_card_redirect_works_without_store(monkeypatch):
         ]
         pdf_path = "/static/materials/wallet-card-v2.0.pdf"
         assert f'href="{pdf_path}" download' in guide.text
-        assert f'src="{pdf_path}"' in guide.text
+        assert f'<a href="{pdf_path}">' in guide.text
+        preview_path = "/static/materials/wallet-card-v2.0.png"
+        assert f'src="{preview_path}"' in guide.text
+        preview = client.get(preview_path)
+        assert preview.status_code == 200
+        assert preview.headers["content-type"] == "image/png"
         pdf = client.get(pdf_path)
         assert pdf.status_code == 200
         assert pdf.headers["content-type"] == "application/pdf"

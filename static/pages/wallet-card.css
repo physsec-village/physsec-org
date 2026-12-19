@@ -127,11 +127,10 @@
     font-weight: 400;
 }
 
-.guide-pdf iframe {
-    display: block;
+.guide-pdf img {
     width: 100%;
-    height: 75vh;
-    border: 0;
+    height: auto;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
 
 .guide-body {
