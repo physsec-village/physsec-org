@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="126 129 365 238">
+  <defs>
+    <linearGradient id="steel" x2=".92" y2=".45">
+      <stop stop-color="#839792"/>
+      <stop offset=".18" stop-color="#e4ece7"/>
+      <stop offset=".42" stop-color="#a4b6b0"/>
+      <stop offset=".68" stop-color="#f2f5ec"/>
+      <stop offset="1" stop-color="#9dada8"/>
+    </linearGradient>
+    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse" x="362" y="163">
+      <path d="M0 10V0H10" stroke="#243833" stroke-width=".8" fill="none"/>
+    </pattern>
+    <pattern id="ticks" width="5" height="8" patternUnits="userSpaceOnUse" x="207" y="347">
+      <path d="M0 8V2" stroke="#203832" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="grain" width="4" height="2" patternUnits="userSpaceOnUse">
+      <path d="M0 0h4" stroke="white" stroke-opacity=".18" stroke-width=".7"/>
+    </pattern>
+    <path id="plate" fill-rule="evenodd" d="M146 139h11v24q0 11 13 6l69-30h16l3 8 12-5 2 4 14-5 1 4 13-5 1 5 12-5 1 5 13-5 1 5 12-5 1 5 13-5 1 5 11-6h113v4q-14-5-22 7t7 31l-1 8 17 9v12l-18 7-6 10 7 12h17v115h-18q-9-76-94-101-8-2-8 8v94H207v-22l-19-11-19 11v22h-24v-8h-8v-4h8v-7h-8v-4h6l-4-25 10-10v-74l-7-5v-14l5-2-3-11-8-3v-4h9v-24h-9v-4h10z
+      M164 221h9v36h-9z M210 164h11v96h-21z M238 166h34v160h-34z M313 166h17v160h-34z
+      M149 327a6 6 0 1 0 12 0 6 6 0 1 0-12 0 M202 273a7 7 0 1 0 14 0 7 7 0 1 0-14 0
+      M215 343a5 5 0 1 0 10 0 5 5 0 1 0-10 0 M240 343a5 5 0 1 0 10 0 5 5 0 1 0-10 0 M265 343a5 5 0 1 0 10 0 5 5 0 1 0-10 0 M290 343a5 5 0 1 0 10 0 5 5 0 1 0-10 0 M315 343a5 5 0 1 0 10 0 5 5 0 1 0-10 0 M340 343a5 5 0 1 0 10 0 5 5 0 1 0-10 0"/>
+  </defs>
+  <use href="#plate" y="2" fill="#617771" stroke="#51635f"/>
+  <use href="#plate" fill="url(#steel)" stroke="#f8fffa" stroke-width=".8"/>
+  <use href="#plate" fill="url(#grain)"/>
+  <g fill="none" stroke="#344842" stroke-width=".65">
+    <rect x="362" y="163" width="70" height="50" fill="url(#grid)"/>
+    <path d="M207 354h153v-6H207z" stroke="none" fill="url(#ticks)"/>
+    <path d="M237 267v-6h-9v6h9v6h-9v6h9v6h-9v6h9v6h-9v6h9v6h-9v6h9M221 260h-5m5-8h-3m3-8h-5m5-8h-3m3-8h-5m5-8h-3m3-8h-5m5-8h-3m3-8h-5m5-8h-3m3-8h-5m5-8h-3"/>
+    <path d="M273 178h6v4h-6m0 12h6v4h-6m0 12h6v4h-6m0 12h6v4h-6m0 12h6v4h-6m0 12h6v4h-6m0 12h6v4h-6m0 12h6v4h-6m0 12h6v4h-6m0 12h6v4h-6"/>
+    <path d="M360 245a111 111 0 0 1 110 109M360 252v-11m17 13 2-10m15 15 4-11m12 18 6-10m8 20 8-10m3 21 10-9m1 23 11-7m-4 22 11-5m-7 21 12-2m-8 15h11"/>
+    <path d="M438 227a5 5 0 0 1 10 0m-13 0a8 8 0 0 1 16 0m-19 0a11 11 0 0 1 22 0M170 281h62v36h-62z"/>
+    <circle cx="181" cy="180" r="5"/><circle cx="181" cy="197" r="5"/><circle cx="166" cy="197" r="5"/><circle cx="166" cy="213" r="5"/>
+  </g>
+  <g font-family="monospace" fill="#263b36" font-size="7">
+    <text x="355" y="156" font-size="9">physsec.org/card</text>
+    <text x="432" y="236">RFID</text><text x="431" y="244">BLOCK</text>
+    <text x="185" y="178">20</text><text x="185" y="198">50</text><text x="181" y="231">100</text><text x="181" y="261">150</text>
+    <text x="223" y="177">28</text><text x="223" y="197">18</text><text x="223" y="217">14</text><text x="223" y="237">10</text><text x="223" y="257">8</text>
+    <text x="285" y="185">0</text><text x="285" y="213">1</text><text x="285" y="243">2</text><text x="285" y="272">3</text><text x="285" y="301">4</text><text x="280" y="324">330</text>
+    <text x="335" y="163">kw</text><text x="335" y="182">0</text><text x="335" y="202">1</text><text x="335" y="222">2</text><text x="335" y="242">3</text><text x="335" y="262">4</text><text x="335" y="282">5</text><text x="335" y="302">6</text><text x="335" y="322">7</text>
+    <text x="259" y="154" letter-spacing="3">7 6 5 4 3 2 1 0</text>
+    <text x="355" y="238">90</text><text x="374" y="240">80</text><text x="394" y="245">70</text><text x="412" y="253">60</text><text x="429" y="265">50</text><text x="443" y="279">40</text><text x="454" y="294">30</text><text x="463" y="311">20</text><text x="467" y="328">10</text>
+    <g font-weight="bold" font-size="8" letter-spacing=".6">
+      <text x="175" y="292">PHYSICAL</text><text x="175" y="302">SECURITY</text><text x="175" y="312">VILLAGE</text>
+    </g>
+  </g>
+</svg>

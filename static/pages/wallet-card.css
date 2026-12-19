@@ -1,0 +1,277 @@
+.wallet-guide {
+    --ink: #55db8d;
+    --mono: "Share Tech Mono", monospace;
+    padding-top: calc(var(--nav-h) + 2rem);
+}
+
+[data-theme="light"] .wallet-guide {
+    --ink: #08703b;
+}
+
+.wallet-hero {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3%;
+    align-items: center;
+    padding: 2.5rem 0 3rem;
+}
+
+.guide-label {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--ink);
+    font: 0.88rem var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+
+.guide-label::before {
+    content: "";
+    width: 2rem;
+    height: 2px;
+    background: currentColor;
+}
+
+.wallet-hero h1 {
+    font-size: clamp(2.5rem, 5.1vw, 4.35rem);
+    margin: 1rem 0;
+}
+
+.wallet-hero .page-summary {
+    max-width: 46ch;
+    line-height: 1.65;
+}
+
+.guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 1.65rem;
+}
+
+.guide-actions a {
+    font-size: 0.94rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.guide-actions span {
+    margin-left: 0.3rem;
+    color: var(--ink);
+}
+
+.wallet-hero figure {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.45;
+    background:
+        linear-gradient(var(--accent-soft) 1px, transparent 1px) center / 24px 24px,
+        linear-gradient(90deg, var(--accent-soft) 1px, transparent 1px) center / 24px 24px,
+        radial-gradient(ellipse, var(--accent-strong), transparent 72%);
+    position: relative;
+}
+
+.wallet-hero figure::before,
+.wallet-hero figure::after {
+    content: "+";
+    position: absolute;
+    inset: 0;
+    font: 1.2rem var(--mono);
+    color: var(--accent);
+}
+
+.wallet-hero figure::after {
+    transform: rotate(180deg);
+}
+
+.wallet-hero img {
+    width: 78%;
+    height: auto;
+    transform: rotate(-9deg);
+    filter: drop-shadow(0 14px 12px #0005);
+}
+
+.guide-pdf {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.guide-pdf summary {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    cursor: pointer;
+    padding: 1.1rem 1.4rem;
+    font-weight: 600;
+}
+
+.guide-pdf summary::-webkit-details-marker {
+    display: none;
+}
+
+.guide-pdf summary::after {
+    content: "+";
+    margin-left: auto;
+    font: 1.4rem var(--mono);
+}
+
+.guide-pdf[open] summary::after {
+    content: "−";
+}
+
+.guide-pdf small {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.guide-pdf iframe {
+    display: block;
+    width: 100%;
+    height: 75vh;
+    border: 0;
+}
+
+.guide-body {
+    display: grid;
+    grid-template-columns: 29% 1fr;
+    gap: 7%;
+    margin-top: 3.5rem;
+}
+
+.guide-body,
+.guide-body section {
+    scroll-margin-top: calc(var(--nav-h) + 2rem);
+}
+
+.guide-body aside {
+    position: sticky;
+    top: calc(var(--nav-h) + 2rem);
+    align-self: start;
+}
+
+.guide-body aside h2 {
+    margin-bottom: 1rem;
+}
+
+.guide-body aside a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    text-decoration: none;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.guide-body aside span {
+    font: 0.87rem var(--mono);
+    white-space: nowrap;
+    color: var(--ink);
+}
+
+.guide-body aside p {
+    color: var(--muted);
+    margin-top: 1.5rem;
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+.guide-body aside a:hover,
+.guide-actions a:last-child:hover,
+.guide-pdf summary:hover,
+.guide-pdf i,
+.guide-features i {
+    color: var(--ink);
+}
+
+.guide-features section + section {
+    margin-top: 3.5rem;
+}
+
+.guide-features h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    letter-spacing: -0.035em;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-strong);
+}
+
+.guide-features i {
+    font-size: 1.2rem;
+}
+
+.guide-features li {
+    position: relative;
+    list-style: none;
+    padding: 1.15rem 0 1.15rem 3.25rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    line-height: 1.65;
+}
+
+.guide-features li::before {
+    content: counter(list-item, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    width: 2.25rem;
+    text-align: center;
+    font: 1rem/2rem var(--mono);
+    color: var(--ink);
+    background: var(--accent-soft);
+    border-radius: 6px;
+}
+
+.guide-features strong {
+    display: block;
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+}
+
+@media (max-width: 800px) {
+    .wallet-hero,
+    .guide-body {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .wallet-hero {
+        padding: 2rem 0;
+    }
+
+    .wallet-hero h1 {
+        font-size: clamp(2rem, 9.7vw, 4rem);
+    }
+
+    .wallet-hero figure {
+        width: min(100%, 440px);
+        justify-self: center;
+        grid-row: 1;
+    }
+
+    .guide-actions {
+        gap: 1rem;
+    }
+
+    .guide-actions .btn {
+        width: auto;
+        padding-inline: 1rem;
+    }
+
+    .guide-pdf small {
+        display: none;
+    }
+
+    .guide-body {
+        margin-top: 2.5rem;
+    }
+
+    .guide-body aside {
+        position: static;
+    }
+}
