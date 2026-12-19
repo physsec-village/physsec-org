@@ -41,7 +41,7 @@ echo 'server 127.0.0.1:8080;' | sudo -u psv-deploy tee /etc/nginx/psv-upstreams/
 sudo install -D -m 0644 deploy/nginx/security-headers.conf \
   /etc/nginx/snippets/physsec-security-headers.conf
 # An unmanaged host can start with origin pulls disabled. Preserve any existing policy.
-sudo touch /etc/nginx/snippets/physsec-origin-pull.conf
+sudo touch /etc/nginx/snippets/physsec-origin-pull-{physsec.org,www.physsec.org}.conf
 sudo install -D -m 0644 deploy/nginx/physsec.org.conf \
   /etc/nginx/sites-available/physsec-org.conf
 sudo ln -sfn /etc/nginx/sites-available/physsec-org.conf \
@@ -69,27 +69,25 @@ disallow-all `robots.txt`.
 
 ## Cloudflare authenticated origin pulls
 
-Cloudflare proxies both sites. Each HTTPS server includes
-`/etc/nginx/snippets/physsec-origin-pull.conf`, managed by the `physsec-oci`
-website role. Install the updated role before installing these vhosts. Both
-vhosts come from the production checkout, including the one for dev.
+Each HTTPS server includes its own
+`/etc/nginx/snippets/physsec-origin-pull-<hostname>.conf`. The `physsec-oci`
+website role installs these files before installing both vhosts from the
+production checkout. Keep the global Cloudflare setting unchanged for other
+services. Use [per-hostname origin pulls](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/set-up/per-hostname/)
+with the dedicated client certificate only on hosts confirmed to support it.
 
-The snippet controls whether nginx requests or requires a client certificate.
-Only a connection verified against our private zone CA can supply a visitor
-address. With no verified certificate or no `CF-Connecting-IP`, nginx uses
-the TCP peer. Both proxy locations replace `X-Real-IP` and `X-Forwarded-For`,
-including for store image uploads. Never use a shared Cloudflare CA here.
+The role can leave verification off, request a certificate, or require it
+independently for the apex, www and dev. Even optional verification can
+reject a certificate signed by the wrong CA. Leave unconfirmed hosts off.
+Only a connection verified against the dedicated CA can supply a visitor
+address. Without verification or a nonempty `CF-Connecting-IP`, nginx uses
+the TCP peer, so those visitors still share the edge's rate limit. Never add
+the shared Cloudflare CA to this trust store.
 
-1. Run the updated role with enforcement off. With no CA configured the
-   snippet is empty. With a CA configured nginx requests a certificate but
-   accepts connections without one.
-2. Follow the [infrastructure rollout guide](https://github.com/physsec-village/physsec-oci/blob/main/ansible/README.md#authenticated-origin-pulls)
-   to configure zone-level origin pulls and confirm verification succeeds on
-   the apex, www and dev hosts. A successful page load alone does not prove this.
-3. Enable enforcement in Ansible and rerun the role. Verify both sites and
-   forms through Cloudflare and check that direct HTTPS requests without a
-   certificate receive HTTP 400. To roll back, disable enforcement and rerun
-   the role before changing Cloudflare.
+Follow the [infrastructure rollout guide](https://github.com/physsec-village/physsec-oci/blob/main/ansible/README.md#authenticated-origin-pulls)
+one hostname at a time. Confirm verification on an uncached request through
+Cloudflare before requiring the certificate. Roll back the host to off in
+Ansible before changing its Cloudflare association.
 
 ## Content Security Policy rollout
 
