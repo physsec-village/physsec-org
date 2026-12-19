@@ -172,13 +172,6 @@
     color: var(--ink);
 }
 
-.guide-body aside p {
-    color: var(--muted);
-    margin-top: 1.5rem;
-    line-height: 1.6;
-    font-size: 0.9rem;
-}
-
 .guide-body aside a:hover,
 .guide-actions a:last-child:hover,
 .guide-pdf summary:hover,
@@ -274,4 +267,76 @@
     .guide-body aside {
         position: static;
     }
+}
+
+.guide-features li {
+    scroll-margin: calc(var(--nav-h) + 1rem) 0 1rem;
+}
+
+.guide-features button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.guide-features button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.guide-features button::after {
+    content: "+";
+    color: var(--ink);
+    font: 1.3rem var(--mono);
+}
+
+.guide-features button[aria-pressed="true"]::after {
+    content: "−";
+}
+
+.guide-features button:is(:hover, [aria-pressed="true"]) {
+    color: var(--ink);
+}
+
+.guide-features li:has([aria-pressed="true"])::before {
+    background: var(--ink);
+    color: var(--bg);
+}
+
+.feature-location {
+    padding: 1rem;
+    background: #111c1b;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 1.5rem;
+}
+
+.feature-location img {
+    width: 100%;
+    height: auto;
+    max-height: 30vh;
+    object-fit: contain;
+}
+
+.feature-location figcaption {
+    text-align: center;
+    color: #55db8d;
+    font: 0.95rem/1.4 var(--mono);
+    margin-top: 0.75rem;
+}
+
+.guide-features .feature-location {
+    margin: 1rem 0 0 -3.25rem;
+}
+
+.guide-features figcaption {
+    display: none;
 }

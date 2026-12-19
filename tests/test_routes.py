@@ -1,4 +1,5 @@
 import unittest
+from xml.etree import ElementTree
 
 from fastapi.testclient import TestClient
 
@@ -146,6 +147,13 @@ def test_card_redirect_works_without_store(monkeypatch):
         assert guide.text.count("<li><strong>") == 27
         assert "Large Latch Slip" in guide.text
         assert "RFID Blocker" in guide.text
+        svg_path = "/static/materials/wallet-card.svg"
+        assert f'src="{svg_path}"' in guide.text
+        card = ElementTree.fromstring(client.get(svg_path).content)
+        highlights = card.find(".//*[@id='features']")
+        assert [shape.get("id") for shape in highlights] == [
+            f"tool-{number}" for number in range(1, 28)
+        ]
         pdf_path = "/static/materials/wallet-card-v2.0.pdf"
         assert f'href="{pdf_path}" download' in guide.text
         assert f'src="{pdf_path}"' in guide.text

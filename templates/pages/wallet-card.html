@@ -28,11 +28,10 @@
     </div>
     <header class="wallet-hero">
         <div>
-            <p class="guide-label">Field guide &nbsp; / &nbsp; V2.0</p>
             <h1 class="page-title">Bypass &amp; Measurement<br /><em>Wallet Card</em></h1>
             <p class="page-summary">
                 A pocket reference for all 27 tools on the Village’s stainless steel card.
-                Match the numbers below to the diagram in the PDF.
+                Select a feature below to see its location on the card.
             </p>
             <div class="guide-actions">
                 <a class="btn btn-primary" href="{{ instructions }}" download>
@@ -42,7 +41,7 @@
             </div>
         </div>
         <figure>
-            <img src="/static/materials/wallet-card.svg" width="365" height="238"
+            <img src="/static/materials/wallet-card.svg" width="720" height="468"
                  alt="Illustration of the wallet card with its etched gauges, grid and curved protractor edge" />
         </figure>
     </header>
@@ -60,7 +59,6 @@
             {% for slug, title, first, last, icon in sections %}
             <a href="#{{ slug }}"><span>{{ "%02d–%02d" | format(first, last) }}</span>{{ title }}</a>
             {% endfor %}
-            <p>Only practise on equipment you own or have permission to test.</p>
         </aside>
         <div class="guide-features">
             {% call feature_group(*sections[0]) %}
@@ -103,4 +101,5 @@
         </div>
     </div>
 </article>
+<script type="module" src="/static/pages/wallet-card.js"></script>
 {% endblock %}
