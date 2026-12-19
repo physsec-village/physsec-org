@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Bypass &amp; Measurement Wallet Card | Physical Security Village{% endblock %}
+{% block description %}A guide to all 27 features of the Physical Security Village wallet card, including key gauges, measuring tools and latch slips.{% endblock %}
+{% block styles %}
+<link href="/static/pages/wallet-card.css" rel="stylesheet" />
+{% endblock %}
+
+{% block main %}
+{% set instructions = "/static/materials/wallet-card-v2.0.pdf" %}
+{% set sections = [
+    ("latches", "Latch tools", 1, 3, "door-open"),
+    ("gauges", "Key, pin and wire gauges", 4, 11, "key"),
+    ("photography", "Photography and alignment", 12, 14, "camera"),
+    ("measurement", "Fasteners and measurement", 15, 21, "ruler-combined"),
+    ("locks", "Lock tools and RFID shielding", 22, 27, "lock")
+] %}
+{% macro feature_group(slug, title, first, last, icon) %}
+<section id="{{ slug }}">
+    <h2><i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>{{ title }}</h2>
+    <ol start="{{ first }}">
+        {{ caller() }}
+    </ol>
+</section>
+{% endmacro %}
+<article class="page-shell wallet-guide">
+    <div class="breadcrumb">
+        <a href="/">Home</a> / <a href="{{ url_for('materials_page') }}">Materials</a> / Wallet Card
+    </div>
+    <header class="wallet-hero">
+        <div>
+            <h1 class="page-title">Bypass &amp; Measurement<br /><em>Wallet Card</em></h1>
+            <p class="page-summary">
+                A pocket reference for all 27 tools on the Village’s stainless steel card.
+                Select a feature below to see its location on the card.
+            </p>
+            <div class="guide-actions">
+                <a class="btn btn-primary" href="{{ instructions }}" download>
+                    <i class="fa-solid fa-download" aria-hidden="true"></i> Download PDF
+                </a>
+                <a href="#features">Explore features <span aria-hidden="true">↓</span></a>
+            </div>
+        </div>
+        <figure>
+            <img src="/static/materials/wallet-card.svg" width="720" height="468"
+                 alt="Illustration of the wallet card with its etched gauges, grid and curved protractor edge" />
+        </figure>
+    </header>
+    <details class="guide-pdf">
+        <summary>
+            <i class="fa-regular fa-file-pdf" aria-hidden="true"></i>
+            Preview illustrated PDF
+            <small>1 page · 249 KB</small>
+        </summary>
+        <a href="{{ instructions }}">
+            <img src="/static/materials/wallet-card-v2.0.png" width="1224" height="1584"
+                 alt="Open the original PDF with the numbered wallet card diagram and instructions" loading="lazy" />
+        </a>
+    </details>
+    <div class="guide-body" id="features">
+        <aside>
+            <h2 class="guide-label">Feature index</h2>
+            {% for slug, title, first, last, icon in sections %}
+            <a href="#{{ slug }}"><span>{{ "%02d–%02d" | format(first, last) }}</span>{{ title }}</a>
+            {% endfor %}
+        </aside>
+        <div class="guide-features">
+            {% call feature_group(*sections[0]) %}
+                <li><strong>Large Latch Slip</strong> Slides behind a spring latch to retract it.</li>
+                <li><strong>Small Latch Slip</strong> Works the same way in tighter spaces.</li>
+                <li><strong>Latch Shove</strong> Retracts a latch when the bevel faces you.</li>
+            {% endcall %}
+            {% call feature_group(*sections[1]) %}
+                <li><strong>General Key Gauge</strong> Measures each cut in thousandths of an inch. Slide the cut up the slot until it stops and read the number.</li>
+                <li><strong>Schlage Key Gauge</strong> Measures cut depth by the step where the key stops as you slide it down.</li>
+                <li><strong>Medeco Key Gauge</strong> Marks Medeco depths on the general gauge.</li>
+                <li><strong>Kwikset Key Gauge</strong> Marks Kwikset depths on the general gauge.</li>
+                <li><strong>Pin Gauge</strong> Measures pin lengths in thousandths of an inch. Slide the pin up until it stops.</li>
+                <li><strong>Wire Gauge</strong> Shows the American Wire Gauge (AWG) size where the wire stops in the slot.</li>
+                <li><strong>Tubular Key Gauge</strong> Has eight steps. Match each cut to a step to read its depth.</li>
+                <li><strong>Medeco Biaxial Fore / Aft Gauge</strong> Shows cut positions. Align the shoulder with the “m” and compare the cuts to the tick marks.</li>
+            {% endcall %}
+            {% call feature_group(*sections[2]) %}
+                <li><strong>Key Photography Grid</strong> Provides reference lines for correcting perspective in a photo of a key placed on the grid.</li>
+                <li><strong>Keyway Photography Hole</strong> Helps you focus on a keyway head-on and doubles as a lanyard hole.</li>
+                <li><strong>Level / Plumb Bob</strong> Shows vertical when suspended from the bottom left hole. Sight along the line from that hole to the C-clamp point at the top right.</li>
+            {% endcall %}
+            {% call feature_group(*sections[3]) %}
+                <li><strong>Spanner Screwdriver</strong> Fits 6 mm spanner screws like those on HID wall readers.</li>
+                <li><strong>⅜″ Wrench</strong> Fits ⅜″ fasteners for light-duty use.</li>
+                <li><strong>¼″ Wrench</strong> Fits smaller ¼″ fasteners.</li>
+                <li><strong>Ruler</strong> Starts at zero on the wrench edge.</li>
+                <li><strong>Compass</strong> Uses holes spaced ¼″ apart. Pivot around one hole and trace a circle through another.</li>
+                <li><strong>Protractor</strong> Measures angles from the bottom edge of the card.</li>
+                <li><strong>Medeco Pin Angle Reference</strong> Distinguishes left, centre and right pins. View the pins from above and compare the angle to the tab using the classic (90°) or biaxial (180°) markings.</li>
+            {% endcall %}
+            {% call feature_group(*sections[4]) %}
+                <li><strong>Tension Wrench</strong> Applies turning pressure to a lock plug.</li>
+                <li><strong>Tubular Tension Wrench</strong> Fits the rectangular end in the cutout and the triangular end in the card edge.</li>
+                <li><strong>Terminal Block Jumper</strong> Bridges terminals for testing enterphones and door relays.</li>
+                <li><strong>C-Clamp Remover</strong> Presses against the retaining clip at the back of a lock.</li>
+                <li><strong>Rim and Mortise Cylinder Drilling Jig</strong> Locates retaining screws. With a key through the keyway hole, the round hole marks one rim screw. Flip the card for the other side. A separate marking indicates the mortise screw position.</li>
+                <li><strong>RFID Blocker</strong> Reduces the read range of cards in your wallet. A reader touching the wallet may still work.</li>
+            {% endcall %}
+        </div>
+    </div>
+</article>
+<script type="module" src="/static/pages/wallet-card.js"></script>
+{% endblock %}

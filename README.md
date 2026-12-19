@@ -38,6 +38,7 @@ The app currently serves these user-facing routes:
 - `/talks`
 - `/games`
 - `/materials`
+- `/materials/wallet-card`
 - `/archives`
 - `/forms/volunteer`
 - `/forms/calls`
@@ -48,6 +49,14 @@ The app currently serves these user-facing routes:
 - `/store/checkout`
 - `/store/confirmed`
 - `/store/webhook` (`POST`, Stripe-signed)
+
+## Redirects
+
+Add an exact path and a fixed destination to `REDIRECTS` in [src/redirects.py](src/redirects.py).
+For example, `"/card": "/materials/wallet-card"` points the printed short link
+to the wallet card guide. Destinations can be site paths or absolute HTTPS URLs.
+GET and HEAD return a temporary 307 so destinations can change. Incoming query
+parameters are discarded. Use paths that are not already served by the app.
 
 ## Local Development
 

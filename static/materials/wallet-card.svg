@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="176 167 720 468">
+  <title>Physical Security Village wallet card, version 2.0</title>
+  <!-- Coordinates follow the PDF diagram at 2x, starting at page point (40, 46). -->
+  <defs>
+    <linearGradient id="steel" x2=".92" y2=".45">
+      <stop stop-color="#839792"/>
+      <stop offset=".18" stop-color="#e4ece7"/>
+      <stop offset=".42" stop-color="#a4b6b0"/>
+      <stop offset=".68" stop-color="#f2f5ec"/>
+      <stop offset="1" stop-color="#9dada8"/>
+    </linearGradient>
+    <pattern id="grain" width="8" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0h8" stroke="white" stroke-opacity=".2" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="grid" width="20.3" height="20.4" patternUnits="userSpaceOnUse" x="644" y="233">
+      <path d="M0 21V0H21" fill="none" stroke="#243833" stroke-width="2"/>
+    </pattern>
+    <path id="plate" fill-rule="evenodd" d="
+      M213 185H233L235 229Q238 253 263 246L401 185H432L438 202
+      L461 194L463 198L484 190L486 194L503 187L505 191L519 185L521 188L549 186L552 196L576 190L579 198L602 191L604 196L628 190L629 192L651 185H868Q878 185 879 194
+      A43 43 0 1 0 850 276L846 290L879 305V335H850L835 361L850 387H879V606Q879 617 868 617H843
+      A203 203 0 0 0 663 415Q640 414 640 437V617H335V573L297 551L259 573V617H212L210 604L198 605L197 597L206 596L204 580L195 581L194 573L206 571L199 521L215 504Q221 499 221 489V339Q221 326 206 314L208 280L197 279L198 274L208 275L211 233L194 232V220L215 221Z
+      M247 352H268V421H247Z M359 253H364V427H333Z
+      M397 239H465V271H462V303H459V335H456V367H453V399H450V431H447V463H444V495H441V527H438V560H397Z
+      M549 239H580V560H512Z
+      M327 454a12 12 0 1 0 24 0a12 12 0 1 0-24 0
+      M223 561a9 9 0 1 0 18 0a9 9 0 1 0-18 0
+      M352 594a9 9 0 1 0 18 0a9 9 0 1 0-18 0
+      M403 594a9 9 0 1 0 18 0a9 9 0 1 0-18 0
+      M453 594a9 9 0 1 0 18 0a9 9 0 1 0-18 0
+      M504 594a9 9 0 1 0 18 0a9 9 0 1 0-18 0
+      M555 594a9 9 0 1 0 18 0a9 9 0 1 0-18 0
+      M606 594a9 9 0 1 0 18 0a9 9 0 1 0-18 0"/>
+    <path id="pin" d="M-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M0-7L6 0L0 7L-6 0ZM0-7V7M-6 0H6M0 9V14"/>
+    <path id="angle" d="M640 415v-14M655 416l2-8"/>
+  </defs>
+  <use href="#plate" y="4" fill="#617771" stroke="#51635f"/>
+  <use href="#plate" fill="url(#steel)" stroke="#f8fffa" stroke-width="1.5"/>
+  <use href="#plate" fill="url(#grain)"/>
+  <g fill="none" stroke="#344842" stroke-width="1.4">
+    <rect x="644" y="233" width="142" height="102" fill="url(#grid)"/>
+    <path d="M335 616v-15m13 15v-5m13 5v-6m12 6v-5m13 5v-13m13 13v-5m12 5v-6m13 6v-5m13 5v-15m12 15v-5m13 5v-6m13 6v-5m12 5v-13m13 13v-5m13 5v-6m12 6v-5m13 5v-15m13 15v-5m12 5v-6m13 6v-5m13 5v-13m12 13v-5m13 5v-6m13 6v-5m12 5v-15"/>
+    <!-- Pin and wire scales -->
+    <path d="M359 254h-10m8 13h-10m8 13h-10m8 14h-15m13 13h-10m8 13h-10m8 14h-10m8 13h-10m8 13h-15m13 13h-10m8 14h-10m8 13h-10m8 13h-10m8 14h-15
+      M364 261h10m-10 19h10m-10 32h10m-10 22h10m-10 28h10m-10 36h10"/>
+    <!-- General, Medeco and Kwikset scales -->
+    <path d="M549 239h-14m12 18h-9m7 17h-9m7 18h-9m7 18h-9m7 18h-14m12 18h-9m7 18h-9m7 18h-9m7 18h-9m7 17h-14m12 18h-9m7 18h-9m7 18h-9m7 18h-9m7 17h-14m12 18h-9m7 18h-9m7 18h-9
+      M580 312h18m-8 10h8m-18 31h18m-8 14h8m-18 27h18m-8 17h8m-18 24h18m-8 21h8m-18 19h18m-18 41h18m-18 41h18"/>
+    <path d="M222 189l-3 97-12-2m-9 293 15-2 3 24-17 2m45-47 15-9-5 9m5-9h-10m-29 31h23M366 451h31"/>
+    <path d="M878 430h-7m7 12h-5m5 22h-5m5 13h-5m5 22h-5m5 13h-5m5 22h-5m5 13h-5m5 22h-5m5 13h-5"/>
+    <use href="#pin" x="282" y="266" transform="rotate(-90 282 266)"/>
+    <use href="#pin" x="282" y="299"/>
+    <use href="#pin" x="282" y="332"/>
+    <path d="M779 359a18 18 0 0 1 36 0m-32 0a14 14 0 0 1 28 0m-24 0a10 10 0 0 1 20 0m-16 0a6 6 0 0 1 12 0m-8 0a2 2 0 0 1 4 0"/>
+    <use href="#angle"/>
+    <use href="#angle" transform="rotate(10 640 617)"/>
+    <use href="#angle" transform="rotate(20 640 617)"/>
+    <use href="#angle" transform="rotate(30 640 617)"/>
+    <use href="#angle" transform="rotate(40 640 617)"/>
+    <use href="#angle" transform="rotate(50 640 617)"/>
+    <use href="#angle" transform="rotate(60 640 617)"/>
+    <use href="#angle" transform="rotate(70 640 617)"/>
+    <use href="#angle" transform="rotate(80 640 617)"/>
+    <path d="M353 442l6 7v-8h-4m-2 4v6l6 7v-6zM353 454v5l3 2 2-2z"/>
+    <rect x="254" y="471" width="131" height="71"/>
+    <path d="M340 477h37v51h-37zM341 529h36l-9 7h-34z"/>
+    <circle cx="364" cy="484" r="4"/>
+    <path stroke-width="4" d="M344 500l6-10h11l8 9h8m-16-9-8 15 9 6 8 16m-17-22-4 12h-15"/>
+  </g>
+  <g font-family="Arial,sans-serif" fill="#263b36" font-size="20">
+    <text x="630" y="219" textLength="190" lengthAdjust="spacingAndGlyphs" font-size="24">physsec.org/card</text>
+    <text x="773" y="380">RFID</text><text x="760" y="401">BLOCK</text>
+    <text x="320" y="262">20</text><text x="310" y="301">50</text><text x="290" y="367">100</text><text x="279" y="433">150</text>
+    <g font-size="15">
+      <text transform="translate(381 252) rotate(-90)">AWG</text>
+      <text x="375" y="267">22</text><text x="375" y="286">18</text><text x="375" y="317">14</text><text x="375" y="339">12</text><text x="375" y="368">10</text><text x="378" y="404">8</text>
+      <text x="503" y="245">150</text><text x="492" y="334">200</text><text x="480" y="424">250</text><text x="472" y="512">300</text><text x="466" y="566">330</text>
+      <text x="863" y="399">m</text><text x="865" y="441">1</text>
+    </g>
+    <text x="396" y="235">SC</text>
+    <text transform="translate(473 263) rotate(95.3)" x="0 32 64 96 128 160 192 224 256 288">0123456789</text>
+    <text x="602" y="237">m</text><text x="602" y="293">kw</text>
+    <text x="606 606 606 606 606 606 606" y="324 363 404 444 484 525 563">7654321</text>
+    <text x="448 470 492 510 537 566 592 617" y="214 212 210 207 205 209 211 209" font-size="17">87654321</text>
+    <text transform="translate(800 226) rotate(90)">100</text>
+    <text transform="translate(249 260) rotate(90)" letter-spacing="18">LCR</text>
+    <text x="338" y="595">0</text><text x="531" y="595">1</text>
+    <g font-size="23">
+      <text x="630" y="396">90</text><text x="669" y="399">80</text><text x="707" y="408">70</text><text x="742" y="425">60</text><text x="773" y="447">50</text><text x="803" y="472">40</text><text x="825" y="504">30</text><text x="846" y="551">20</text><text x="850" y="586">10</text>
+    </g>
+    <g font-weight="bold" transform="translate(261 492) scale(.6 1)">
+      <text>PHYSICAL</text><text y="21">SECURITY</text><text x="16" y="42">VILLAGE</text>
+    </g>
+  </g>
+  <!-- Fragment links select the matching numbered callout from the instructions. -->
+  <style>
+    #features > * { display: none; }
+    #features > :target {
+      display: inline;
+      filter: drop-shadow(0 0 3px #002d20) drop-shadow(0 0 5px #002d20);
+    }
+  </style>
+  <g id="features" fill="none" stroke="#39ff98" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path id="tool-1" d="M640 617V437Q640 414 663 415A203 203 0 0 1 843 617"/>
+    <path id="tool-2" d="M233 185L235 229Q238 253 263 246L401 185"/>
+    <path id="tool-3" d="M206 314Q221 326 221 339V489Q221 499 215 504L199 521"/>
+    <path id="tool-4" d="M549 239L512 560"/>
+    <path id="tool-5" d="M397 239H465V271H462V303H459V335H456V367H453V399H450V431H447V463H444V495H441V527H438V560H397Z"/>
+    <path id="tool-6" d="M590 322h8m-8 45h8m-8 44h8m-8 45h8M590 231a22 22 0 1 0 44 0a22 22 0 1 0-44 0"/>
+    <path id="tool-7" d="M580 312h18m-18 41h18m-18 41h18m-18 41h18m-18 40h18m-18 41h18m-18 41h18M598 275H634V299H598Z"/>
+    <path id="tool-8" d="M359 253L333 427"/>
+    <path id="tool-9" d="M364 253V427"/>
+    <path id="tool-10" d="M432 185L438 202L461 194L463 198L484 190L486 194L503 187L505 191L519 185L521 188L549 186L552 196L576 190L579 198L602 191L604 196L628 190L629 192L651 185"/>
+    <path id="tool-11" d="M879 387V606"/>
+    <rect id="tool-12" x="644" y="233" width="142" height="102"/>
+    <rect id="tool-13" x="247" y="352" width="21" height="69"/>
+    <g id="tool-14"><circle cx="232" cy="561" r="18"/><path d="M248 552L879 194" stroke-dasharray="16 14" stroke-width="6"/><circle cx="876" cy="194" r="13"/></g>
+    <path id="tool-15" d="M198 605L197 597L206 596L204 580L195 581L194 573"/>
+    <path id="tool-16" d="M335 617V573L297 551L259 573V617"/>
+    <path id="tool-17" d="M879 335H850L835 361L850 387H879"/>
+    <path id="tool-18" d="M335 612H640"/>
+    <g id="tool-19" stroke-width="7">
+      <circle cx="361" cy="594" r="12"/><circle cx="412" cy="594" r="12"/>
+      <circle cx="462" cy="594" r="12"/><circle cx="513" cy="594" r="12"/>
+      <circle cx="564" cy="594" r="12"/><circle cx="615" cy="594" r="12"/>
+    </g>
+    <path id="tool-20" d="M640 405A212 212 0 0 1 852 617M640 594V617H663"/>
+    <rect id="tool-21" x="240" y="246" width="61" height="105" rx="12"/>
+    <path id="tool-22" d="M215 221L213 185H233L235 229"/>
+    <path id="tool-23" d="M215 221L194 220V232L211 233M208 275L198 274L197 279L208 280"/>
+    <path id="tool-24" d="M215 221L194 220V232L211 233M208 275L198 274L197 279L208 280M198 605L197 597L206 596L204 580L195 581L194 573"/>
+    <path id="tool-25" d="M879 194A43 43 0 1 0 850 276"/>
+    <path id="tool-26" d="M322 454a17 17 0 1 0 34 0a17 17 0 1 0-34 0M366 451H397"/>
+    <circle id="tool-27" cx="797" cy="351" r="25"/>
+  </g>
+</svg>
