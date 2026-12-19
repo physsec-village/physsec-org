@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Bypass &amp; Measurement Wallet Card | Physical Security Village{% endblock %}
+{% block description %}A guide to all 27 features of the Physical Security Village wallet card, including key gauges, measuring tools and latch slips.{% endblock %}
+{% block styles %}
+<link href="/static/pages/content.css" rel="stylesheet" />
+{% endblock %}
+
+{% block page_header %}
+    <div class="page-header-inner">
+        <div class="breadcrumb">
+            <a href="/">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('materials_page') }}">Materials</a>
+            <span>/</span>
+            <span>Wallet Card</span>
+        </div>
+        <h1 class="page-title">Bypass &amp; Measurement<br /><em>Wallet Card</em></h1>
+        <p class="page-summary">
+            Village staff designed this stainless steel card with 27 functions.
+            Only practise on equipment you own or have permission to test.
+        </p>
+    </div>
+{% endblock %}
+
+{% block main %}
+    <article class="wallet-guide">
+        {% set instructions = "/static/materials/wallet-card-v2.0.pdf" %}
+        <div class="wallet-instructions">
+            <a class="btn btn-primary" href="{{ instructions }}" download>
+                Download card v2.0 instructions (PDF, 249 KB)
+            </a>
+            <details>
+                <summary>Preview the one-page PDF</summary>
+                <iframe src="{{ instructions }}" title="Wallet card v2.0 instructions" loading="lazy"></iframe>
+            </details>
+        </div>
+
+        <h2>Latch tools</h2>
+        <ol>
+            <li><strong>Large Latch Slip</strong> slides behind a spring latch to retract it.</li>
+            <li><strong>Small Latch Slip</strong> works the same way in tighter spaces.</li>
+            <li><strong>Latch Shove</strong> retracts a latch when the bevel faces you.</li>
+        </ol>
+
+        <h2>Key, pin and wire gauges</h2>
+        <ol start="4">
+            <li><strong>General Key Gauge</strong> measures each cut in thousandths of an inch. Slide the cut up the slot until it stops and read the number.</li>
+            <li><strong>Schlage Key Gauge</strong> measures cut depth by the step where the key stops as you slide it down.</li>
+            <li><strong>Medeco Key Gauge</strong> marks Medeco depths on the general gauge.</li>
+            <li><strong>Kwikset Key Gauge</strong> marks Kwikset depths on the general gauge.</li>
+            <li><strong>Pin Gauge</strong> measures pin lengths in thousandths of an inch. Slide the pin up until it stops.</li>
+            <li><strong>Wire Gauge</strong> shows the American Wire Gauge (AWG) size where the wire stops in the slot.</li>
+            <li><strong>Tubular Key Gauge</strong> has eight steps. Match each cut to a step to read its depth.</li>
+            <li><strong>Medeco Biaxial Fore / Aft Gauge</strong> shows cut positions. Align the shoulder with the “m” and compare the cuts to the tick marks.</li>
+        </ol>
+
+        <h2>Photography and alignment</h2>
+        <ol start="12">
+            <li><strong>Key Photography Grid</strong> provides reference lines for correcting perspective in a photo of a key placed on the grid.</li>
+            <li><strong>Keyway Photography Hole</strong> helps you focus on a keyway head-on and doubles as a lanyard hole.</li>
+            <li><strong>Level / Plumb Bob</strong> shows vertical when suspended from the bottom left hole. Sight along the line from that hole to the C-clamp point at the top right.</li>
+        </ol>
+
+        <h2>Fasteners, drawing and measurement</h2>
+        <ol start="15">
+            <li><strong>Spanner Screwdriver</strong> fits 6 mm spanner screws like those on HID wall readers.</li>
+            <li><strong>⅜″ Wrench</strong> fits ⅜″ fasteners for light-duty use.</li>
+            <li><strong>¼″ Wrench</strong> fits smaller ¼″ fasteners.</li>
+            <li><strong>Ruler</strong> starts at zero on the wrench edge.</li>
+            <li><strong>Compass</strong> uses holes spaced ¼″ apart. Pivot around one hole and trace a circle through another.</li>
+            <li><strong>Protractor</strong> measures angles from the bottom edge of the card.</li>
+            <li><strong>Medeco Pin Angle Reference</strong> distinguishes left, centre and right pins. View the pins from above and compare the angle to the tab using the classic (90°) or biaxial (180°) markings.</li>
+        </ol>
+
+        <h2>Lock tools and RFID shielding</h2>
+        <ol start="22">
+            <li><strong>Tension Wrench</strong> applies turning pressure to a lock plug.</li>
+            <li><strong>Tubular Tension Wrench</strong> fits the rectangular end in the cutout and the triangular end in the card edge.</li>
+            <li><strong>Terminal Block Jumper</strong> bridges terminals for testing enterphones and door relays.</li>
+            <li><strong>C-Clamp Remover</strong> presses against the retaining clip at the back of a lock.</li>
+            <li><strong>Rim and Mortise Cylinder Drilling Jig</strong> locates retaining screws. With a key through the keyway hole, the round hole marks one rim screw. Flip the card for the other side. A separate marking indicates the mortise screw position.</li>
+            <li><strong>RFID Blocker</strong> reduces the read range of cards in your wallet. A reader touching the wallet may still work.</li>
+        </ol>
+    </article>
+{% endblock %}

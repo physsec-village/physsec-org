@@ -14,6 +14,7 @@ SITEMAP_PATHS = (
     "/content",
     "/contact",
     "/materials",
+    "/materials/wallet-card",
     "/forms/calls",
     "/forms/volunteer",
 )
@@ -62,6 +63,11 @@ def games_page(request: Request):
 @router.get("/materials", response_class=HTMLResponse)
 def materials_page(request: Request):
     return templates.TemplateResponse(request=request, name="pages/materials.html")
+
+
+@router.get("/materials/wallet-card", response_class=HTMLResponse)
+def wallet_card_page(request: Request):
+    return templates.TemplateResponse(request=request, name="pages/wallet-card.html")
 
 
 @router.get("/archives", response_class=HTMLResponse)

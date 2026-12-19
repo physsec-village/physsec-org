@@ -130,3 +130,28 @@ def test_disabled_store_needs_no_database_and_is_not_public(monkeypatch):
     assert "<loc>https://physsec.org/store</loc>" not in sitemap.text
     assert store.status_code == 404
     assert webhook.status_code == 404
+
+
+def test_card_redirect_works_without_store(monkeypatch):
+    monkeypatch.setenv("STORE_ENABLED", "false")
+    with TestClient(app, follow_redirects=False) as client:
+        for method in ("GET", "HEAD"):
+            response = client.request(method, "/card?destination=https://example.com")
+            assert response.status_code == 307
+            assert response.headers["location"] == "/materials/wallet-card"
+
+        guide = client.get(response.headers["location"])
+        assert guide.status_code == 200
+        assert "Bypass &amp; Measurement Wallet Card" in guide.text
+        assert guide.text.count("<li><strong>") == 27
+        assert "Large Latch Slip" in guide.text
+        assert "RFID Blocker" in guide.text
+        pdf_path = "/static/materials/wallet-card-v2.0.pdf"
+        assert f'href="{pdf_path}" download' in guide.text
+        assert f'src="{pdf_path}"' in guide.text
+        pdf = client.get(pdf_path)
+        assert pdf.status_code == 200
+        assert pdf.headers["content-type"] == "application/pdf"
+        assert pdf.content.startswith(b"%PDF-")
+        assert client.post("/card").status_code == 405
+        assert client.get("/card/missing").status_code == 404

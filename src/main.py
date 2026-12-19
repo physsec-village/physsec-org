@@ -12,6 +12,7 @@ from .forms.email import get_mail_config
 from .forms.router import router as form_router
 from .forms.turnstile import get_turnstile_settings
 from .limiter import limiter
+from .redirects import router as redirect_router
 from .router import not_found
 from .router import router as root_router
 from .store import db
@@ -179,3 +180,4 @@ app.mount("/media", StaticFiles(directory=db.MEDIA_DIR, check_dir=False), name="
 app.include_router(root_router)
 app.include_router(form_router)
 app.include_router(store_router)
+app.include_router(redirect_router)
