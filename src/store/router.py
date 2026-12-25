@@ -5,13 +5,13 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import stripe
-from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from ..dependencies import templates
-from . import catalog, db, storefront
+from . import admin_auth, db, storefront
 from .config import reservation_minutes
 from .stripe_client import (
     StripeNotConfigured,
@@ -29,15 +29,36 @@ def require_store_enabled(request: Request) -> None:
         raise HTTPException(status_code=404)
 
 
+def require_store_visible(request: Request) -> None:
+    """Limit the storefront to signed-in admins until it is published.
+
+    An unpublished store answers 404 to everyone else, exactly like a
+    disabled one, so neither visitors nor crawlers learn it exists.
+    """
+    if request.app.state.store_published:
+        return
+    session = admin_auth.current_session(request)
+    if session is None or not session.admin:
+        raise HTTPException(status_code=404)
+    request.state.store_preview = True
+
+
+# The storefront: catalog pages, checkout and the cart API.
 router = APIRouter(
+    prefix="/store",
+    dependencies=[Depends(require_store_enabled), Depends(require_store_visible)],
+)
+
+# Stripe calls the webhook whether or not the store is published.
+webhook_router = APIRouter(
     prefix="/store",
     dependencies=[Depends(require_store_enabled)],
 )
 
 
 class CartItem(BaseModel):
-    sku: str = Field(min_length=1, max_length=64)
-    qty: int = Field(ge=1, le=99)
+    variant_id: int = Field(ge=1, strict=True)
+    qty: int = Field(ge=1, le=99, strict=True)
 
 
 class CartPayload(BaseModel):
@@ -46,14 +67,17 @@ class CartPayload(BaseModel):
 
 
 def _items(payload: CartPayload) -> list[dict[str, Any]]:
-    return [{"sku": item.sku, "qty": item.qty} for item in payload.items]
+    return [{"variant_id": item.variant_id, "qty": item.qty} for item in payload.items]
 
 
 def _context(
-    catalog_products: tuple[storefront.ProductView, ...], **extra: Any
+    catalog_products: tuple[storefront.ProductView, ...] | None = None, **extra: Any
 ) -> dict[str, Any]:
+    if catalog_products is None:
+        catalog_products = storefront.products()
     return {
         "catalog_json": storefront.browser_catalog(catalog_products),
+        "collections": storefront.collections(),
         **extra,
     }
 
@@ -61,58 +85,64 @@ def _context(
 @router.get("", response_class=HTMLResponse, name="store_page")
 def store_page(request: Request):
     products = storefront.products()
-    featured = storefront.featured_products(products)
-    if not products:
-        raise HTTPException(status_code=503, detail="Store catalog is unavailable.")
-    hero = next(
-        (product for product in products if product.id == catalog.HERO_PRODUCT_ID),
-        products[0],
-    )
+    featured = tuple(product for product in products if product.featured)
+    hero = next(iter(featured or products), None)
     return templates.TemplateResponse(
         request=request,
         name="pages/store/home.html",
-        context=_context(
-            products,
-            hero=hero,
-            featured=featured[:4],
-            categories=storefront.category_hub(products),
-        ),
+        context=_context(products, hero=hero, featured=featured[:4]),
     )
 
 
-@router.get("/catalog", response_class=HTMLResponse, name="store_catalog_page")
-def store_catalog_page(request: Request, cat: str = "All"):
-    if cat not in catalog.CATEGORY_LABELS:
-        cat = "All"
-    products = storefront.products()
-    return templates.TemplateResponse(
-        request=request,
-        name="pages/store/catalog.html",
-        context=_context(
-            products,
-            products=products,
-            categories=storefront.category_hub(products),
-            initial_cat=cat,
-            all_blurb=catalog.ALL_PRODUCTS_BLURB,
-        ),
-    )
+@router.get("/catalog", include_in_schema=False)
+def store_catalog_redirect():
+    return RedirectResponse("/store", status_code=301)
 
 
 @router.get(
-    "/product/{product_id}", response_class=HTMLResponse, name="store_product_page"
+    "/collection/{slug}", response_class=HTMLResponse, name="store_collection_page"
 )
-def store_product_page(request: Request, product_id: str):
-    product = storefront.get_product(product_id)
+def store_collection_page(request: Request, slug: str):
+    collection = db.get_collection_by_slug(slug)
+    if collection is None:
+        raise HTTPException(status_code=404)
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/store/collection.html",
+        context=_context(collection=storefront.collection_view(collection)),
+    )
+
+
+@router.get("/product/{slug}", response_class=HTMLResponse, name="store_product_page")
+def store_product_page(request: Request, slug: str):
+    product = db.get_product_by_slug(slug)
     if product is None:
         raise HTTPException(status_code=404)
-    products = storefront.products()
     return templates.TemplateResponse(
         request=request,
         name="pages/store/product.html",
         context=_context(
-            products,
-            product=product,
-            related=storefront.related_products(product, products),
+            product=storefront.product_view(product),
+            related=tuple(
+                storefront.product_view(candidate)
+                for candidate in db.get_related_products(product["id"])
+            ),
+        ),
+    )
+
+
+@router.get("/search", response_class=HTMLResponse, name="store_search_page")
+def store_search_page(request: Request, q: str = Query(default="", max_length=80)):
+    query = " ".join(q.split())
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/store/search.html",
+        context=_context(
+            query=query,
+            results=tuple(
+                storefront.product_view(product)
+                for product in db.search_products(query)
+            ) if query else (),
         ),
     )
 
@@ -228,7 +258,7 @@ def store_confirmed_page(request: Request, session_id: str = ""):
     )
 
 
-@router.post("/webhook", include_in_schema=False)
+@webhook_router.post("/webhook", include_in_schema=False)
 async def store_webhook(request: Request):
     content_length = request.headers.get("content-length")
     try:
@@ -258,10 +288,13 @@ async def store_webhook(request: Request):
 
     event_id = str(event["id"])
     event_type = str(event["type"])
-    event_object = event["data"]["object"]
-    if hasattr(event_object, "to_dict_recursive"):
-        event_object = event_object.to_dict_recursive()
     try:
+        stripe_created_at = event["created"]
+        event_object = event["data"]["object"]
+        # StripeObject is not a dict in current stripe-python; the db layer
+        # expects plain mappings.
+        if isinstance(event_object, stripe.StripeObject):
+            event_object = event_object.to_dict()
         if event_type in {
             "checkout.session.completed",
             "checkout.session.async_payment_succeeded",
@@ -272,7 +305,7 @@ async def store_webhook(request: Request):
                     event_id,
                     event_type,
                     object_id=str(event_object.get("id") or ""),
-                    stripe_created_at=event.get("created"),
+                    stripe_created_at=stripe_created_at,
                     payload=payload,
                 )
             else:
@@ -281,7 +314,7 @@ async def store_webhook(request: Request):
                     event_id,
                     event_object,
                     event_type=event_type,
-                    stripe_created_at=event.get("created"),
+                    stripe_created_at=stripe_created_at,
                     payload=payload,
                 )
         elif event_type == "checkout.session.expired":
@@ -292,13 +325,17 @@ async def store_webhook(request: Request):
             result = await run_in_threadpool(
                 db.process_refund_event, event_id, event_object
             )
+        elif event_type == "charge.dispute.created":
+            result = await run_in_threadpool(
+                db.process_dispute_event, event_id, event_object
+            )
         else:
             result = await run_in_threadpool(
                 db.process_ignored_event,
                 event_id,
                 event_type,
                 object_id=str(event_object.get("id") or ""),
-                stripe_created_at=event.get("created"),
+                stripe_created_at=stripe_created_at,
                 payload=payload,
             )
         logger.info(
@@ -325,4 +362,14 @@ async def store_webhook(request: Request):
         return JSONResponse(
             status_code=409,
             content={"detail": "Webhook processing must be retried."},
+        )
+    except Exception:
+        logger.exception(
+            "store_webhook_failed event_id=%s event_type=%s",
+            event_id,
+            event_type,
+        )
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Webhook processing failed and will be retried."},
         )

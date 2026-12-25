@@ -40,6 +40,8 @@ sudo install -d -m 0755 -o psv-deploy -g psv-deploy /etc/nginx/psv-upstreams
 echo 'server 127.0.0.1:8080;' | sudo -u psv-deploy tee /etc/nginx/psv-upstreams/production.conf
 sudo install -D -m 0644 deploy/nginx/security-headers.conf \
   /etc/nginx/snippets/physsec-security-headers.conf
+# An unmanaged host can start with origin pulls disabled. Preserve any existing policy.
+sudo touch /etc/nginx/snippets/physsec-origin-pull-{physsec.org,www.physsec.org}.conf
 sudo install -D -m 0644 deploy/nginx/physsec.org.conf \
   /etc/nginx/sites-available/physsec-org.conf
 sudo ln -sfn /etc/nginx/sites-available/physsec-org.conf \
@@ -55,14 +57,37 @@ unexpected server block.
 The production virtual host redirects HTTP and `www.physsec.org` requests to
 the canonical `https://physsec.org` origin. It proxies the apex domain to the
 `psv_production` upstream, the loopback port on which Compose publishes the
-active colour. It also replaces `X-Forwarded-For` with `$remote_addr` instead of
-using `$proxy_add_x_forwarded_for`. That difference is intentional: the app
-trusts nginx's forwarded address for rate limiting, so nginx must discard any
-client-supplied forwarding chain.
+active colour. It also replaces `X-Forwarded-For` with the visitor address
+(see below) instead of using `$proxy_add_x_forwarded_for`. That difference is
+intentional: the app trusts nginx's forwarded address for rate limiting and
+Turnstile siteverify, so nginx must discard any client-supplied forwarding
+chain.
 
 The dev virtual host redirects HTTP to `https://dev.physsec.org`, proxies to
 the `psv_dev` upstream, sends `X-Robots-Tag: noindex, nofollow`, and serves a
 disallow-all `robots.txt`.
+
+## Cloudflare authenticated origin pulls
+
+Each HTTPS server includes its own
+`/etc/nginx/snippets/physsec-origin-pull-<hostname>.conf`. The `physsec-oci`
+website role installs these files before installing both vhosts from the
+production checkout. Keep the global Cloudflare setting unchanged for other
+services. Use [per-hostname origin pulls](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/set-up/per-hostname/)
+with the dedicated client certificate only on hosts confirmed to support it.
+
+The role can leave verification off, request a certificate, or require it
+independently for the apex, www and dev. Even optional verification can
+reject a certificate signed by the wrong CA. Leave unconfirmed hosts off.
+Only a connection verified against the dedicated CA can supply a visitor
+address. Without verification or a nonempty `CF-Connecting-IP`, nginx uses
+the TCP peer, so those visitors still share the edge's rate limit. Never add
+the shared Cloudflare CA to this trust store.
+
+Follow the [infrastructure rollout guide](https://github.com/physsec-village/physsec-oci/blob/main/ansible/README.md#authenticated-origin-pulls)
+one hostname at a time. Confirm verification on an uncached request through
+Cloudflare before requiring the certificate. Roll back the host to off in
+Ansible before changing its Cloudflare association.
 
 ## Content Security Policy rollout
 

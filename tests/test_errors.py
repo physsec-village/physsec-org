@@ -124,10 +124,9 @@ def test_existing_error_responses_are_unchanged(client):
     assert "error_id" not in invalid.json()
     assert isinstance(invalid.json()["detail"], list)
 
-    with patch("src.store.router.storefront.products", return_value=[]):
-        unavailable = client.get("/store")
-    assert unavailable.status_code == 503
-    assert unavailable.json() == {"detail": "Store catalog is unavailable."}
+    redirected = client.get("/store/admin", follow_redirects=False)
+    assert redirected.status_code == 303
+    assert redirected.json() == {"detail": "See Other"}
 
 
 def test_stripe_style_client_gets_json(client, caplog):

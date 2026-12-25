@@ -18,7 +18,7 @@ SITEMAP_PATHS = (
     "/forms/calls",
     "/forms/volunteer",
 )
-STORE_SITEMAP_PATHS = ("/store", "/store/catalog")
+STORE_SITEMAP_PATHS = ("/store",)
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -104,7 +104,7 @@ def robots_txt():
 @router.get("/sitemap.xml", include_in_schema=False)
 def sitemap_xml(request: Request):
     paths = SITEMAP_PATHS
-    if request.app.state.store_enabled:
+    if request.app.state.store_published:
         paths += STORE_SITEMAP_PATHS
     urls = "".join(f"<url><loc>https://physsec.org{path}</loc></url>" for path in paths)
     return Response(
@@ -115,4 +115,6 @@ def sitemap_xml(request: Request):
 
 
 async def not_found(request, exc):
-    return templates.TemplateResponse(request=request, name="404.html", status_code=404)
+    return templates.TemplateResponse(
+        request=request, name="404.html", context={"error_page": True}, status_code=404
+    )

@@ -35,6 +35,9 @@ def create_checkout_session(checkout: dict[str, Any]) -> stripe.checkout.Session
         name = item["product_name"]
         if item.get("variant_name"):
             name = f"{name} — {item['variant_name']}"
+        metadata = {"variant_id": str(item["variant_id"])}
+        if item.get("sku") is not None:
+            metadata["sku"] = item["sku"]
         line_items.append(
             {
                 "quantity": item["quantity"],
@@ -43,7 +46,7 @@ def create_checkout_session(checkout: dict[str, Any]) -> stripe.checkout.Session
                     "unit_amount": item["unit_amount_cents"],
                     "product_data": {
                         "name": name,
-                        "metadata": {"sku": item["sku"]},
+                        "metadata": metadata,
                     },
                 },
             }
@@ -81,6 +84,32 @@ def create_checkout_session(checkout: dict[str, Any]) -> stripe.checkout.Session
         params,
         {"idempotency_key": f"checkout:{checkout_id}"},
     )
+
+
+def configuration_status() -> dict[str, Any]:
+    """Describe the Stripe setup for the admin without exposing any secret."""
+    secret_key = os.getenv("STRIPE_SECRET_KEY", "").strip()
+    origin = os.getenv("STORE_PUBLIC_ORIGIN", "").strip().rstrip("/")
+    return {
+        "secret_key": bool(secret_key),
+        "test_mode": is_test_mode(),
+        "webhook_secret": bool(os.getenv("STRIPE_WEBHOOK_SECRET", "").strip()),
+        "webhook_url": f"{origin}/store/webhook" if origin else "",
+        "public_origin": origin,
+        "ship_countries": os.getenv("STORE_SHIP_COUNTRIES", "US,CA"),
+        "shipping_rates": bool(os.getenv("STRIPE_SHIPPING_RATE_IDS", "").strip()),
+        "automatic_tax": os.getenv("STORE_AUTOMATIC_TAX", "").lower() == "true",
+    }
+
+
+def is_test_mode() -> bool:
+    return "_test_" in os.getenv("STRIPE_SECRET_KEY", "")
+
+
+def dashboard_url(path: str) -> str:
+    """Link into the Stripe dashboard, in test mode when the key is a test key."""
+    mode = "test/" if is_test_mode() else ""
+    return f"https://dashboard.stripe.com/{mode}{path.lstrip('/')}"
 
 
 def construct_webhook_event(payload: bytes, signature: str | None) -> stripe.Event:

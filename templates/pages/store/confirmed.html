@@ -3,11 +3,12 @@
 {% block description %}Your Physical Security Village store order status.{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
 {% block styles %}
-<link href="/static/pages/store.css" rel="stylesheet" />
+<link href="/static/pages/store.css?v=6" rel="stylesheet" />
 {% endblock %}
 
 {% block main %}
     <div class="page-shell">
+        {% include "store/preview_notice.html" %}
         <div class="order-confirm" data-order-confirmed="{{ 'true' if order else 'false' }}">
             {% if order %}
                 <div class="order-confirm-icon">
@@ -29,9 +30,11 @@
                     moment. Your cart has not been cleared.
                 </p>
             {% endif %}
-            <a href="{{ url_for('store_catalog_page') }}" class="btn btn-primary">Continue shopping</a>
+            <a href="{{ url_for('store_page') }}" class="btn btn-primary">Continue shopping</a>
         </div>
     </div>
+{% endblock %}
 
+{% block overlays %}
     {% include "store/cart.html" %}
 {% endblock %}

@@ -18,6 +18,8 @@ This repository contains the FastAPI-based website for Physical Security Village
 - `src/router.py`: main page routes
 - `src/forms/router.py`: volunteer page, calls page, contact email endpoint
 - `src/forms/email.py`: SMTP configuration from environment variables
+- `src/store/`: store catalog, PostgreSQL persistence, Stripe checkout, and
+  the `/store/admin` UI (`admin.py`, Clerk sign-in in `admin_auth.py`)
 - `templates/`: page templates, navbar, footer, base layout, 404 page
 - `static/`: global and page-specific CSS, logos, SVG assets
 - `Dockerfile`: container image definition
@@ -44,11 +46,14 @@ The app currently serves these user-facing routes:
 - `/forms/calls`
 - `/forms/email` (`POST`)
 - `/store`
-- `/store/catalog`
-- `/store/product/{product_id}`
+- `/store/collection/{slug}`
+- `/store/product/{slug}`
+- `/store/search?q=`
+- `/store/catalog` (301 redirect to `/store`)
 - `/store/checkout`
 - `/store/confirmed`
 - `/store/webhook` (`POST`, Stripe-signed)
+- `/store/admin` (see [Store admin](#store-admin))
 
 ## Redirects
 
@@ -118,6 +123,16 @@ configuration is required. Set `STORE_ENABLED=true` only after applying the
 migration and configuring the deployment environment; enabled store
 misconfiguration fails application startup.
 
+An enabled store is not public until `STORE_PUBLISHED=true`. Unset or `false`
+keeps it a preview: the storefront, including checkout, is only served to
+signed-in [store admins](#store-admin), and everyone else gets the same 404 as
+when the store is disabled. The navigation and footer keep the "coming soon"
+placeholder, `/store` is left out of the sitemap, and every storefront
+response carries `X-Robots-Tag: noindex, nofollow` and `Cache-Control:
+no-store`. The admin UI and the Stripe webhook work as usual, so the catalog
+can be prepared and test-mode checkouts exercised before launch. Publishing
+is a configuration change only: set `STORE_PUBLISHED=true` and restart.
+
 The store uses a private PostgreSQL VM managed in the
 `physsec-village/physsec-oci` repository. Production URLs must require TLS
 (`sslmode=require`, `verify-ca`, or `verify-full`). Use the environment's
@@ -140,11 +155,23 @@ TLS configuration, and backups are owned by the `physsec-oci`
 The store tables live in the `store` schema, which `PUBLIC` cannot use; only
 the application role is granted access. Migrations grant the role named by
 `DATABASE_URL` (or `store_app` when it is unset), so each environment's role
-gets the same privileges without a per-environment migration. A fresh
-database imports the bundled catalog with zero stock, so checkout remains
-unavailable until inventory is explicitly loaded. Prices and inventory are
-always resolved server-side in integer cents and browser carts contain only
-SKU/quantity pairs.
+gets the same privileges without a per-environment migration.
+
+The catalog lives in PostgreSQL: products, their variants and images, and
+ordered collections and groups are explicit data. A product can appear in
+several groups or collections. Only published products and collections appear
+in the store. The whole catalog is edited in the [store admin](#store-admin):
+products, variants, stock, images, collections, their groups and the order of
+everything. There is no startup import.
+
+The seed migration inserts the initial catalog with every variant's stock at 0.
+Nothing is purchasable until inventory is counted and stock is set in the admin.
+
+Prices and available inventory are resolved server-side in integer cents. Carts
+contain `variant_id`/quantity pairs. SKUs are optional, opaque inventory identifiers;
+they do not determine product grouping, pricing, or URLs. Image URLs in
+`store.product_images.url` are used directly; seeded images live under
+`/static/images/store/`.
 
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` enable Stripe Checkout.
 - `STORE_PUBLIC_ORIGIN` is the canonical HTTPS origin used for Stripe redirects.
@@ -153,14 +180,19 @@ SKU/quantity pairs.
 - `STORE_AUTOMATIC_TAX=true` enables Stripe Tax.
 - `STORE_RESERVATION_MINUTES` controls reservation lifetime from 31 minutes to
   24 hours (default `35`, leaving a buffer above Stripe's 30-minute minimum).
-- `STORE_BOOTSTRAP_STOCK` controls initial stock during first-time import and
-  defaults to `0` so new deployments fail closed.
 
 Checkout creation atomically reserves inventory before contacting Stripe.
 Provider calls use the durable checkout ID as their idempotency key. Signed
 webhooks consume or release reservations and record an event ledger in the same
 transaction as order state. Payment, fulfillment, manual review, and refund
-states remain independent. `/readyz` verifies PostgreSQL connectivity and the
+states remain independent. Payments themselves are managed in the Stripe
+dashboard; the store only listens. The webhook endpoint (`/store/webhook`)
+should be subscribed to `checkout.session.completed`,
+`checkout.session.async_payment_succeeded`, `checkout.session.expired`,
+`charge.refunded` and `charge.dispute.created`: paid sessions become orders,
+expired ones release stock, refunds update the order's refund state, and a
+dispute flags the order for review. Other event types are recorded and
+ignored. `/readyz` verifies PostgreSQL connectivity and the
 expected store schema version;
 `/healthz` remains the process liveness probe.
 
@@ -176,21 +208,86 @@ uv run pytest
 Set `TEST_DATABASE_URL` to override the local test URL. Never point tests at the
 production database.
 
+#### Store admin
+
+`/store/admin` is a server-rendered admin UI for the store. It edits the whole
+catalog:
+
+- **Products**: a searchable, filterable list with stock, reservations and
+  availability; a product's name, URL slug, description, features, collections
+  and published/featured flags; each variant's label, SKU, UPC, price, stock and
+  published flag, plus adding, reordering and deleting variants; and product
+  images, uploaded (WebP, PNG, JPEG or GIF, up to 5 MB, stored under
+  `STORE_MEDIA_DIR` and served from `/media`) or referenced by address, with
+  alt text, ordering and removal.
+- **Review**: before go-live, every product carries a *reviewed* mark,
+  separate from *published*. The Review page walks through the unreviewed
+  products one at a time with the full editor, so each can be corrected and
+  marked reviewed (or skipped and revisited); the product list shows the mark
+  and can filter on it, and a product page can clear it.
+- **Collections**: creating, editing, reordering, publishing and deleting
+  collections; the headed groups inside each one; and which products appear in
+  each group, in what order.
+- **Orders**: a list filterable by fulfillment and review state, each order's
+  items, totals and shipping address, fulfillment and review updates, and a link
+  to the payment in the Stripe dashboard.
+- **Stripe**: which Stripe settings are configured (never the secrets), the
+  webhook endpoint and the events it needs, and the ledger of received webhook
+  deliveries with their outcome, for checking that payments reach the store.
+
+Checkouts and orders reference the variants they sold, so a variant that has
+ever been reserved or sold, and the product that owns it, cannot be deleted;
+unpublish them instead. An unpublished variant is hidden from the store and
+cannot be bought, but stays on past orders, and a published product must keep
+at least one published variant. Everything else in the catalog can be deleted.
+Refunds and disputes are handled in the Stripe dashboard and recorded from
+Stripe's webhooks.
+
+The admin UI returns 404 while the store is disabled; it does not depend on
+`STORE_PUBLISHED`. Sign-in uses
+[Clerk](https://clerk.com): `/store/admin/login` mounts Clerk's sign-in
+component, and every other admin request verifies the Clerk session cookie
+(`__session`) server-side with `clerk-backend-api`, including that its `azp`
+claim is `STORE_PUBLIC_ORIGIN`. A signed-in user is only an admin when their
+Clerk **public metadata** contains `{"admin": true}`; set this on the user in
+the Clerk dashboard (Users, then Metadata). Everyone else gets a 403 page with
+a sign-out button. The flag is read from the session token itself, so each
+Clerk instance must include public metadata in its session token (Sessions,
+then "Customize session token"):
+
+```json
+{ "metadata": "{{user.public_metadata}}" }
+```
+
+Without that claim every user is treated as a non-admin. Removing the flag
+locks the user out when their token is next refreshed, within a minute.
+
+Dev (`dev.physsec.org`) uses a Clerk development instance and production uses
+the production instance; both are configured with `CLERK_PUBLISHABLE_KEY` and
+`CLERK_SECRET_KEY`. The optional `CLERK_JWT_KEY` (the instance's PEM public
+key) verifies sessions without fetching Clerk's signing keys. For local
+development set `STORE_PUBLIC_ORIGIN` to the origin you browse from, such as
+`http://localhost:8000`; Clerk development instances accept `+clerk_test`
+email addresses with the fixed verification code `424242`, so no mailbox is
+needed. Sign-up is governed by the Clerk instance's settings and does not grant
+admin access.
+
+Every form carries a CSRF token bound to the Clerk session, and admin
+responses are sent with `Cache-Control: no-store`. Stock edits are rejected if
+stock changed since the form loaded or if the new value is below the units
+reserved by open checkouts, and a product or collection form loaded before
+another edit is rejected rather than undoing that edit. The nginx virtual
+hosts raise the request body limit to 6 MB only for the image upload route
+(`/store/admin/products/<id>/images`); every other route stays at 64 KB.
+
 #### Migrating off Supabase
 
 1. Provision roles and the `psv_store` database with the `physsec-oci` playbook.
    Put both PostgreSQL URLs in the production `.env`, then deploy once to create
    the schema while the store remains disabled.
-2. Copy data, unless Supabase holds nothing worth keeping (the store has never
-   been enabled in production, so a fresh catalog may be all you need). Use a
-   `postgres:17` client container on the app host. Supabase's direct host is
-   IPv6-only, so use the session-pooler URL from its Connect dialog. Put the old
-   Supabase owner URL and new `MIGRATION_DATABASE_URL` in a temporary `0600`
-   env file and pass it with `--env-file`, not command-line arguments. Pipe
-   `pg_dump --data-only --schema=store --exclude-table=store.schema_metadata --no-owner --no-privileges`
-   from the Supabase URL into
-   `psql -v ON_ERROR_STOP=1 --single-transaction` on `MIGRATION_DATABASE_URL`.
-   Identity sequence values are included in a data-only dump via `setval`.
+2. Do not copy data from Supabase. The store has never taken an order there,
+   and its catalog tables predate the current schema. The deploy's migrations
+   create the schema and seed the catalog on the new database.
 3. Verify `/readyz` and row counts. Only then enable the store if desired.
 4. Pause the Supabase project, keep it for a week, then delete it to stop
    billing.
@@ -271,5 +368,5 @@ The site already has a coherent frontend structure, working contact and
 volunteer email paths, locally managed game thumbnails, and a Stripe-backed
 store commerce foundation. Store inventory and production Stripe configuration
 must be loaded before checkout is enabled. The main remaining areas are
-organizational content, real event/archive data, store administration,
+organizational content, real event/archive data, store media management,
 sponsorship decisions, legacy game routes, and deployment-specific operations.
