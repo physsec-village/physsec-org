@@ -42,24 +42,6 @@
     object-fit: cover;
 }
 
-.game-thumb-placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.game-thumb-placeholder svg {
-    width: 2.6rem;
-    height: 2.6rem;
-    color: var(--muted);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    opacity: 0.55;
-}
-
 .game-info {
     display: grid;
     gap: 0.9rem;

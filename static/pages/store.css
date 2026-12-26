@@ -1,6 +1,4 @@
-/* PSV store: collection pages, product pages, cart drawer, and checkout.
-   Product photos have transparent backgrounds (see
-   tools/knockout_backgrounds.py), so photo tiles use the page surface. */
+/* PSV store: collection pages, product pages, cart drawer, and checkout. */
 
 .mono {
     font-family: "Share Tech Mono", monospace;
@@ -70,11 +68,24 @@
 
 /* ---- photo tiles ---- */
 
+:root {
+    --photo-surface: radial-gradient(ellipse at 50% 40%, #89969c, #56636d);
+}
+
+[data-theme="light"] {
+    --photo-surface: radial-gradient(ellipse at 50% 40%, #fff, #e9ede8);
+}
+
+.photo img,
+.collection-card-photo img {
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.2));
+}
+
 .photo {
     position: relative;
     aspect-ratio: 4 / 3;
     border-radius: var(--radius-sm);
-    background: linear-gradient(160deg, var(--surface-raised), var(--bg-elevated));
+    background: var(--photo-surface);
     border: 1px solid var(--border);
     overflow: hidden;
     display: flex;
@@ -308,7 +319,7 @@
 
 .collection-card-photo {
     aspect-ratio: 16 / 9;
-    background: linear-gradient(160deg, var(--surface-raised), var(--bg-elevated));
+    background: var(--photo-surface);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -898,7 +909,7 @@
 .summary-item-thumb,
 .cart-item-thumb {
     border-radius: 8px;
-    background: var(--bg-elevated);
+    background: var(--photo-surface);
     border: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -1484,7 +1495,7 @@
 
 .product-gallery img {
     width: 100%;
-    background: linear-gradient(160deg, var(--surface-raised), var(--bg-elevated));
+    background: var(--photo-surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
 }
