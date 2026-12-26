@@ -5,7 +5,7 @@
 	<script>
 		comboRenderer = {
 			buttonHTML: (layout, i)=>"<div style='width:53px;height:37px;text-align:center;line-height:40px;color:white;font-size:20pt;position:absolute;left:"+layout.x+"px;top:"+layout.y+"px;background-image:url(HID/HID_button_unpressed.png);background-color:none;' id='btn"+layout.label+"' data-index='"+i+"' data-label='"+layout.label+"' onmouseenter='btnMouseenter(this)' onmouseleave='btnMouseleave(this)' onclick='btnClick(this)'>"+"<img src='uv.png' style='width:36px' /></div>",
-			press: (btn)=>btn.ref.style.backgroundImage = 'url(HID/HID_button_pressed.png)',
+			press: (btn)=>btn.ref.style.backgroundImage = 'url(HID/HID_button_pressed.png?v=20210812)',
 			unpress: (btn)=>btn.ref.style.backgroundImage = 'url(HID/HID_button_unpressed.png)',
 			uvOff: (btn)=>{btn.ref.firstChild.style.opacity = '0';},
 			uvOn: (btn)=>{var bright = Math.log(btn.ink/5+1)/Math.log(100/5+1);btn.ref.firstChild.style.opacity = bright;},
@@ -159,7 +159,7 @@
 
 		function toggleTool(which) {
 			switch(which) {
-				case "UV": UV=!UV; redrawButtons(); document.getElementById('toolUV').innerHTML=(UV?"<img src='uv_light_off.png' /><br /> Turn UV Light Off":"<img src='uv_light_on.png' /><br /> Turn UV Light On"); break;
+				case "UV": UV=!UV; redrawButtons(); document.getElementById('toolUV').innerHTML=(UV?"<img src='uv_light_off.png?v=20210812' /><br /> Turn UV Light Off":"<img src='uv_light_on.png' /><br /> Turn UV Light On"); break;
 			}
 		}
 		function globalTool(which) {
@@ -187,7 +187,7 @@
 					document.getElementById('comboContainer').style.cursor = "url(hand.cur), pointer";
 					break;
 				case "inkOne":
-					document.getElementById('comboContainer').style.cursor = "url(missing-cursor.png), default";
+					document.getElementById('comboContainer').style.cursor = "url(marker.cur), default";
 					break;
 				case "wipeOne":
 					document.getElementById('comboContainer').style.cursor = "url(missing-cursor.png), default";
