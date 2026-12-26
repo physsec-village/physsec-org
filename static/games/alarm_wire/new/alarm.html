@@ -184,7 +184,7 @@ function task(which, params) {
 		cursor.style.marginTop = '0';
 	}
 	if(which == 'tap') {
-		cursor.src = 'tap.png';
+		cursor.src = 'tap.png?v=20261226';
 		cursor.style.width = '50px';
 		cursor.style.marginLeft = '-25px';
 		cursor.style.marginTop = '-15';
@@ -196,7 +196,7 @@ function task(which, params) {
 		cursor.style.marginTop = '-15';
 	}
 	if(which == 'clip1') {
-		cursor.src = 'alligator_clip_missing_open.png';
+		cursor.src = 'alligator_clip_'+params.colourName+'_open.png';
 		cursor.style.width = '80px';
 		cursor.style.marginLeft = '0px';
 		cursor.style.marginTop = '-25';
@@ -608,7 +608,7 @@ doTask = {
 	},
 
 	tap: function(reg) {
-		tap = draw.image('tap.png').translate(reg.reg.left, reg.reg.top - 19).scale(50/108);
+		tap = draw.image('tap.png?v=20261226').translate(reg.reg.left, reg.reg.top - 19).scale(50/108);
 
 		task('select');
 		reg.tasks = [];
@@ -1249,7 +1249,7 @@ function openCloseDoor() {
 	alarmSpec.doorOpen = !alarmSpec.doorOpen;
 	if(alarmSpec.doorOpen) {
 		document.getElementById('contact_bottom_img').style.visibility = 'hidden';
-		document.getElementById('door_img').src = 'door_open.png';
+		document.getElementById('door_img').src = 'door_open.png?v=20261226';
 	} else {
 		document.getElementById('contact_bottom_img').style.visibility = 'visible';
 		document.getElementById('door_img').src = 'door_closed.png';
