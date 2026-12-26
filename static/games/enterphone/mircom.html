@@ -1,0 +1,364 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mircom Enterphone | Physical Security Village</title>
+
+<script src="svg.min.js"></script>
+<script>
+function wireSetup() {
+	draw = SVG().addTo('#SVG').size(648, 2933);
+	document.getElementById('open').style.display = "none";
+}
+
+currentTool = 'select';
+currentParams = {};
+highlights = [];
+highlightStyle={fill: 'rgba(0,0,255,0.2)', stroke: 'blue', 'stroke-width': '1px'};
+regions = [];
+
+function setTool(which, params) {
+	currentParams = params || {};
+	currentTool = which;
+	var cursor = document.getElementById('toolCursor');
+	var cursorImg = document.getElementById('cursorImg');
+	var cursorText = document.getElementById('cursorText');
+	cursorImg.style.display = ['select','jumper2'].includes(which) ? 'none' : 'block';
+
+	if(which == 'finger') {
+		cursorImg.src = 'finger.png';
+		cursorImg.style.width = '100px';
+		cursor.style.marginLeft = '-18px';
+		cursor.style.marginTop = '5px';
+		cursorText.innerHTML = "";
+	}
+	if(which == 'jumper1') {
+		cursorImg.src = 'jumper.png';
+		cursor.style.marginLeft = '-10px';
+		cursor.style.marginTop = '-20px';
+		cursorText.innerHTML = "Click first contact point";
+		if(jumperSVG) jumperSVG.remove();
+		jumperSVG = false;
+	}
+	if(which == 'jumper2') {
+		cursor.style.marginLeft = '0px';
+		cursor.style.marginTop = '0px';
+		cursorText.innerHTML = "";
+	}
+	if(which == 'lin222') {
+		cursorImg.src = 'key-222343.png';
+		cursorImg.style.width = 'auto';
+		cursor.style.marginLeft = '-20px';
+		cursor.style.marginTop = '-100px';
+		cursorText.innerHTML = "";
+	}
+	if(which == 'mircom') {
+		cursorImg.src = 'key-549.png';
+		cursorImg.style.width = 'auto';
+		cursor.style.marginLeft = '-26px';
+		cursor.style.marginTop = '-100px';
+		cursorText.innerHTML = "";
+	}
+	if(which == 'dks') {
+		cursorImg.src = 'key-dks.png';
+		cursorImg.style.width = 'auto';
+		cursor.style.marginLeft = '-26px';
+		cursor.style.marginTop = '-100px';
+		cursorText.innerHTML = "";
+	}
+	if(which == 'postal') {
+		cursorImg.src = 'key-arrow.png';
+		cursorImg.style.width = 'auto';
+		cursor.style.marginLeft = '-26px';
+		cursor.style.marginTop = '-100px';
+		cursorText.innerHTML = "";
+	}
+}
+
+function mouseMove(e) {
+	document.getElementById('toolCursor').style.left = e.clientX;
+	document.getElementById('toolCursor').style.top = e.clientY;
+}
+
+function docClick(e) {
+
+}
+function distanceLessThan(x1, y1, x2, y2, threshold) {
+	return (x1 - x2) ** 2 + (y1 - y2) ** 2 <= threshold ** 2;
+}
+function positionWithinBox(posX, posY, x1, y1, x2, y2) {
+	return posX <= x2 && posX >= x1 && posY <= y2 && posY >= y1;
+}
+
+casingOpen = false;
+function open() {
+	document.getElementById('magnifierLens').style.backgroundImage = "url('enterphone_open.png')";
+	document.getElementById('open').style.display = "block";
+	document.getElementById('closed').style.display = "none";
+	casingOpen = true;
+	if(jumperSVG) jumperSVG.remove();
+	jumperSVG = false;
+}
+function close() {
+	document.getElementById('magnifierLens').style.backgroundImage = "url('enterphone.png')";
+	document.getElementById('open').style.display = "none";
+	document.getElementById('closed').style.display = "block";
+	casingOpen = false;
+	if(jumperSVG) jumperSVG.remove();
+	jumperSVG = false;
+}
+function setCursorTempStatus(temp, perm, timeMS) {
+	document.getElementById('cursorText').innerHTML = temp;
+	setTimeout(() => {document.getElementById('cursorText').innerHTML = perm}, timeMS);
+}
+
+styles = {
+	red: {'stroke': '#FF0000', 'stroke-width': '6px', fill: 'none'},
+	black: {'stroke': '#000000', 'stroke-width': '6px', fill: 'none'},
+	main: {'stroke': '#CCCC88', 'stroke-width': '8px', fill: 'none'},
+	bare: {'stroke': '#999999', 'stroke-width': '3px', fill: 'none'}
+}
+
+function drawJumper() {
+	if(jumperSVG) jumperSVG.remove();
+	jumperSVG = draw.group();
+	jumperSVG.path(
+		Math.abs(jumperPos.x1 - jumperPos.x2) < Math.abs(jumperPos.y1 - jumperPos.y2)
+			? "M "+(jumperPos.x1*0.4+10)+" "+(jumperPos.y1*0.4)
+			+" C "+(jumperPos.x1*0.4+80)+" "+(jumperPos.y1*0.4)
+			+ " " +(jumperPos.x2*0.4+80)+" "+(jumperPos.y2*0.4)
+			+ " " +(jumperPos.x2*0.4+10)+" "+(jumperPos.y2*0.4)
+			: "M "+(jumperPos.x1*0.4)+" "+(jumperPos.y1*0.4-10)
+			+" C "+(jumperPos.x1*0.4)+" "+(jumperPos.y1*0.4-80)
+			+ " " +(jumperPos.x2*0.4)+" "+(jumperPos.y2*0.4-80)
+			+ " " +(jumperPos.x2*0.4)+" "+(jumperPos.y2*0.4-10)
+	).attr(styles.red);
+	jumperSVG.path(
+		Math.abs(jumperPos.x1 - jumperPos.x2) < Math.abs(jumperPos.y1 - jumperPos.y2)
+			? "M "+(jumperPos.x1*0.4)+" "+(jumperPos.y1*0.4)
+			+" l 12 0"
+			+" M "+(jumperPos.x2*0.4)+" "+(jumperPos.y2*0.4)
+			+" l 12 0"
+			: "M "+(jumperPos.x1*0.4)+" "+(jumperPos.y1*0.4)
+			+" l 0 -12"
+			+" M "+(jumperPos.x2*0.4)+" "+(jumperPos.y2*0.4)
+			+" l 0 -12"
+	).attr(styles.bare);
+}
+
+jumperPos = {x1:0, x2:0, y1:0, y2:0};
+jumperSVG = false;
+
+function enterMouseMove(e) {
+	var magLens = document.getElementById('magnifierLens');
+	var posX = (e.clientX - e.target.getBoundingClientRect().left)*2.5;
+	var posY = (e.clientY - e.target.getBoundingClientRect().top)*2.5;
+	magLens.style.backgroundPosition = (-posX + 125) + "px " + (-posY + 121) + "px";
+	if(currentTool == "jumper2") {
+		jumperPos.x2 = posX;
+		jumperPos.y2 = posY;
+		drawJumper();
+	}
+}
+
+function enterClick(e) {
+	var posX = (e.clientX - e.target.getBoundingClientRect().left)*2.5;
+	var posY = (e.clientY - e.target.getBoundingClientRect().top)*2.5;
+
+	if(currentTool == "lin222" || currentTool == "mircom" || currentTool == "dks" || currentTool == "postal") {
+		if(currentTool == "mircom" && !casingOpen && distanceLessThan(posX, posY, 777, 436, 100)) {
+			open();
+			setCursorTempStatus("Box opens!", "", 1500);
+			setTool("select");
+		} else if((currentTool == "lin222" || currentTool == "dks" || currentTool == "postal") && !casingOpen && distanceLessThan(posX, posY, 777, 436, 100)) {
+			setCursorTempStatus("Key does not fit.", "", 1500);
+		} else if(currentTool == "postal" && !casingOpen && distanceLessThan(posX, posY, 559, 3174, 110)) {
+			doorOpens();
+			youFuckedUp("mail");
+		} else {
+			setCursorTempStatus("Nothing happens.", "", 1500);
+		}
+	}
+	if(currentTool == "finger") {
+		if(casingOpen && posY > 6700) {
+			close();
+			setTool("select");
+			setCursorTempStatus("You close the box.", "", 1500);
+		} else if(casingOpen && positionWithinBox(posX, posY, 923, 4040, 1000, 4275)) {
+			doorOpens();
+		} else {
+			setCursorTempStatus("Nothing happens.", "", 1500);
+		}
+	}
+	if(currentTool == "jumper2") {
+		jumperPos.x2 = posX;
+		jumperPos.y2 = posY;
+		setTool("select");
+		drawJumper();
+		analyseJumperEffect();
+	}
+	if(currentTool == "jumper1") {
+		jumperPos.x1 = posX;
+		jumperPos.y1 = posY;
+		setTool("jumper2");
+	}
+}
+
+function analyseJumperEffect() {
+	if(casingOpen) {
+		var term1 = "unknown";
+		var term2 = "unknown";
+		var onPlastic1 = false;
+		var onPlastic2 = false;
+		for(var i in terminals) {
+			if(distanceLessThan(jumperPos.x1,jumperPos.y1,terminals[i].x,terminals[i].y, terminals[i].r ? terminals[i].r : 13))
+				term1 = terminals[i].name;
+			if(distanceLessThan(jumperPos.x2,jumperPos.y2,terminals[i].x,terminals[i].y, terminals[i].r ? terminals[i].r : 13))
+				term2 = terminals[i].name;
+			if(distanceLessThan(jumperPos.x1,jumperPos.y1,terminals[i].x,terminals[i].y, terminals[i].r ? terminals[i].r : 30))
+				onPlastic1 = true;
+			if(distanceLessThan(jumperPos.x2,jumperPos.y2,terminals[i].x,terminals[i].y, terminals[i].r ? terminals[i].r : 30))
+				onPlastic2 = true;
+		}
+		console.log(term1, term2);
+		if(term1.substr(0,2) == "in" && term2.substr(0,2) == "in" && term1.substr(2,1) == term1.substr(2,1) && term1.substr(3,1) !== term2.substr(3,1)) {
+			doorOpens();
+		} else if((term1 == "AC+" && term2 == "relay+") || (term1 == "relay+" && term2 == "AC+")) {
+			doorOpens();
+		} else if((term1 == "postSW-" && term2 == "postSW+") || (term1 == "postSW+" && term2 == "postSW-")) {
+			doorOpens();
+		} else if( ["AC+", "power+"].includes(term1) && ["in2+","in2-","in3+","in3-","in4+","in4-","in1+","in1-","in5+","in5-","postSW+","postSW-","unknown"].includes(term2) && (term2 !== "unknown" || !onPlastic2)
+				|| ["AC+", "power+"].includes(term2) && ["in2+","in2-","in3+","in3-","in4+","in4-","in1+","in1-","in5+","in5-","postSW+","postSW-","unknown"].includes(term1) && (term1 !== "unknown" || !onPlastic1)) {
+			youFuckedUp("fry");
+		} else if( ["AC+", "power+"].includes(term1) && ["AC-","relay-","power-"].includes(term2)
+				|| ["AC+", "power+"].includes(term2) && ["AC-","relay-","power-"].includes(term1)) {
+			youFuckedUp("fuse");
+		} else {
+			setCursorTempStatus("Nothing happens.", "", 1500);
+		}
+	} else {
+		setCursorTempStatus("Nothing happens.", "", 1500);
+	}
+}
+
+function doorOpens() {
+	document.getElementById("buzzer").play();
+	setCursorTempStatus("Door unlocks!", "", 3500);
+	setTool("select");
+}
+function youFuckedUp(why) {
+	if(why == "fry") {
+		alert("Game over.\n\nYou see a large spark and the board goes dark.  Congratulations, you've fried the intercom circuit board.  Now you have the pleasure of explaining to the client why you caused their entry system to go out of commission, and determining who is going to pay the thousands of dollars repair cost.");
+	}
+	if(why == "fuse") {
+		alert("Game over.\n\nYou see a large spark and the board goes dark.  Luckily you've only blown a fuse and not fried the board, but you now have the pleasure of explaining to the client why you caused their entry system to go out of commission.");
+	}
+	if(why == "mail") {
+		alert("Game over.\n\nA police officer taps you on the shoulder and asks if you're a postal worker.  You say no, and explain that you're an ethical hacker who has been hired to pen test this facility, and show him your authorisation letter.  He reads it, and tells you that possession of a postal key with intent to use it is a violation of 18 U.S.C. §1704, and no client can authorise you to do that.  He seizes the key and places you under arrest.");
+	}
+}
+
+terminals = [
+	{name: "in2+", x: 479, y: 3155},
+	{name: "in2-", x: 517, y: 3155},
+	{name: "in3+", x: 555, y: 3155},
+	{name: "in3-", x: 590, y: 3155},
+	{name: "in4+", x: 629, y: 3155},
+	{name: "in4-", x: 666, y: 3155},
+	{name: "in1+", x: 506, y: 3195},
+	{name: "in1-", x: 542, y: 3195},
+	{name: "in5+", x: 655, y: 3195},
+	{name: "in5-", x: 691, y: 3195},
+	{name: "AC+", x: 833, y: 837},
+	{name: "AC-", x: 878, y: 837},
+	{name: "relay+", x: 828, y: 776},
+	{name: "relay-", x: 868, y: 781},
+	{name: "power+", x: 1016, y: 3186},
+	{name: "power-", x: 1052, y: 3188},
+	{name: "postSW+", x: 1043, y: 4400, r: 25},
+	{name: "postSW-", x: 1146, y: 4272, r: 25}
+]
+</script>
+<style>
+		.tool {
+			border:1px solid black;
+			border-radius: 20px;
+			margin: 3px;
+			padding: 10px;
+			width: 100px;
+			height: 100px;
+			display: inline-block;
+			position:relative;
+		    vertical-align:top;
+			text-align: center;
+		}
+		.tool img {
+			height: 70px;
+		}
+		#toolbox img {
+			height: 80px;
+		}
+		#toolbox, #commands {
+		    vertical-align:top;
+			width: 300px;
+		}
+		#magnifierLens {
+			height:260px;
+			width:260px;
+			border-radius: 450px;
+			border: 3px solid black;
+			background-image: url('enterphone.png');
+			background-repeat: no-repeat;
+		}
+</style>
+</head>
+<body onload='wireSetup();' onmousemove='mouseMove(event);' onclick='docClick(event);' style='overflow: hidden;'>
+<div style='display:inline-block;max-width:280px;vertical-align: top;'>
+	<div id='toolFinger' class='tool' onclick='setTool("finger")'>
+		<img src='finger.png' /><br />
+		Poke things
+	</div>
+	<div id='toolFinger' class='tool' onclick='setTool("jumper1")'>
+		<img src='jumper.png' /><br />
+		Use Jumper Wire
+	</div>
+	<div id='toolLin1' class='tool' onclick='setTool("lin222")'>
+		<img src='key-222343.png' /><br />
+		Use Linear 222343 Key
+	</div>
+	<div id='toolMircom' class='tool' onclick='setTool("mircom")'>
+		<img src='key-549.png' /><br />
+		Use Mircom 549 Key
+	</div>
+	<div id='toolDKS' class='tool' onclick='setTool("dks")'>
+		<img src='key-dks.png' /><br />
+		Use Doorking 16120 Key
+	</div>
+	<div id='tool' class='tool' onclick='setTool("postal")'>
+		<img src='key-arrow.png' /><br />
+		Use Postal Key
+	</div>
+	<div id='tool' class='tool' style='width: 240px;height:20px;'>
+		<img style='width:20px;height:20px;vertical-align:middle;' src='manual.png' />
+		<a href='mircom.pdf' target='_blank'>Read Technical Manual &rarr;</a>
+	</div>
+	<div id='magnifierLens'>
+
+	</div>
+</div>
+<div style='position:relative;height:100%;overflow: auto;display:inline-block;width:664px' id='SVG' onmousemove="enterMouseMove(event);" onclick="enterClick(event);">
+	<img src='enterphone_open.png' style='height:2933.2px;width:648px;position:absolute;top:0;left:0;z-index: -10;' id='open' />
+	<img src='enterphone.png' style='height:2933.2px;width:648px;position:absolute;top:0;left:0;z-index: -10;' id='closed' />
+	<div style='height:2933.2px;width:648px;position:absolute;top:0;left:0;z-index:10;'> </div>
+</div>
+
+<div style='position:absolute;display:block;z-index:1000;pointer-events: none;' id='toolCursor'>
+	<img id='cursorImg' style='display:none;' />
+	<div id='cursorText' style='color:black;text-shadow:white 1px 1px 0, white 1px -1px 0, white -1px -1px 0, white -1px 1px 0, white 1px 0px 0, white 0px -1px 0, white -1px 0px 0, white 0px -1px 0'></div>
+</div>
+
+<audio id="buzzer">
+  <source src="buzz.mp3" type="audio/mpeg">
+</audio>
+
+</body>
+</html>
