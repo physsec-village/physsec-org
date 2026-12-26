@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+	<title>Lock Bypass Village | Magnet Alarm Bypass Demo</title>
+    <script src="js/Vector.js" charset="utf-8"></script>
+    <style>
+      html{
+        font-family: sans-serif;
+      }
+
+      a{
+        color: inherit;
+        text-decoration: none;
+      }
+
+      a:hover{
+        text-decoration: underline;
+      }
+
+      div#info{
+        border: 3pt solid black;
+        padding: 1% 3%;
+        position: fixed;
+        top: -1%;
+        left: -1%;
+        height: 100vh;
+        width: 15vw;
+        z-index: 1;
+        background-color: #15A14A;
+        color: white;
+      }
+
+      div#info div#controls{
+        position: fixed;
+        bottom: 0;
+        margin-bottom: 3%;
+      }
+      /* Door open slider */
+        /* Chrome (and other Webkit) */
+        div#info div#controls input{
+          -webkit-appearance: none;
+        }
+
+        div#info div#controls input::-webkit-slider-runnable-track {
+          width: 300px;
+          height: 5px;
+          background: white;
+          border: none;
+          border-radius: 10px;
+        }
+        div#info div#controls input::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          border: none;
+          height: 16px;
+          width: 16px;
+          border-radius: 50%;
+          background: white;
+          margin-top: -5px;
+        }
+        div#info div#controls input:focus {
+          outline: none;
+        }
+
+      /* Firefox */
+
+      div#info div#controls input{
+        border: 1px solid white;
+      }
+
+      div#info div#controls input::-moz-range-thumb {
+        border: 3px solid black;
+        height: 16px;
+        width: 16px;
+        border-radius: 0;
+        background: black;
+      }
+
+      div#info div#controls input:-moz-focusring{
+        outline: 3px solid #15A14A;
+        outline-offset: -1px;
+      }
+      div#info div#controls input:focus::-moz-range-track {
+        background: white;
+        height: 5px;
+        border-radius: 10px;
+      }
+
+      div#view{
+        width: 100%;
+        height: 95vh;
+      }
+
+      canvas{
+        display: block;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div id="info">
+      <h3>Magnet Alarm Bypass Demo · Level <span id="level"></span></h3>
+      <h4>Lock Bypass Village<!-- Grayhat 2020 --></h4>
+      Use the WASD keys to move the stick around. When you think you have successfully disabled the alarm sensor, try opening the door.
+      <div id="controls">
+        <div id="text">
+          <h3>Sensor Information</h3>
+          Magnetic Field: <span id="By"></span><br/>
+          Threshold: <span id="threshold"></span><br/>
+          State: <span id="state"></span>
+        </div>
+        <label for="door-closedness"><a id="open-door" href=#>Open Door</a></label><br/>
+        <label for="door-closedness"><a style="display: none;" id="close-door" href=#>Close Door</a></label><br/>
+        <input id="door-closedness" type="range" min="2.71828183" max="122.790221" value="122.790221" step="0.00000001"> <!-- Unit is exp(exp(rad)). Will later be log'd in JS to make the beginning more sensitive -->
+      </div>
+    </div>
+    <div id="view"></div> <!--Will contain the 3D view -->
+    <script type="module" src="js/magnet.js"></script>
+  </body>
+</html>

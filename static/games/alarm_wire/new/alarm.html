@@ -1,0 +1,1410 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alarm Bypass | Physical Security Village</title>
+
+<script src="svg.min.js"></script>
+
+<script>
+colours = {
+	black: "#000000",
+	brown: "#A52A2A",
+	red: '#FF0000',
+	orange: "#FFA500",
+	yellow: "#FFFF00",
+	green: "#00B050",
+	blue: "#0070C0",
+	violet: "#FF00FF",
+	grey: "#737373",
+	white: "#FFFFFF",
+	gold: "#e1d700",
+	silver: "#D9D9D9",
+	none: "none"
+}
+function resistorColours(resistance) {
+	if(resistance<0.01) return [colours.none, colours.none, colours.black, colours.none, colours.none];
+	mantissaNums = [colours.black, colours.brown, colours.red, colours.orange, colours.yellow, colours.green, colours.blue, colours.violet, colours.grey, colours.white];
+	mantissaNums[NaN] = colours.none;
+	multiplierNums = [colours.silver, colours.gold, colours.black, colours.brown, colours.red, colours.orange, colours.yellow, colours.green, colours.blue, colours.violet];
+	addedMult = 1;
+	mantissa = resistance;
+	if(resistance<100) {addedMult*=1; mantissa*=10;}
+	if(resistance<10)  {addedMult*=1; mantissa*=10;}
+	if(resistance<1)  {addedMult*=10; mantissa*=1;}
+	if(resistance<0.1)  {addedMult*=10; mantissa*=1;}
+	mantissa = Math.round(mantissa)+"";
+	return [
+		mantissaNums[parseInt(mantissa.substr(0,1))],
+		mantissaNums[parseInt(mantissa.substr(1,1))],
+		mantissaNums[parseInt(mantissa.substr(2,1))],
+		multiplierNums[Math.floor(Math.log10(resistance*addedMult))],
+		colours.gold
+	];
+}
+function resistorHTML(resistance) {
+	scale=0.075;
+	bandColours=resistorColours(resistance);
+	return "<div style='position:relative;width:"+(1024*scale)+";height:"+(163*scale)+";display:inline-block;'><img style='width:"+(1024*scale)+";position:absolute;top:"+(-108*scale)+"px;left:0px;' src='rr.png' />"
+	+"<div style='position:absolute;top:"+(00*scale)+"px;left:"+(365*scale)+"px;width:"+(35*scale)+"px;height:"+(163*scale)+"px;background-color:"+bandColours[0]+"'> </div>"
+	+"<div style='position:absolute;top:"+(16*scale)+"px;left:"+(460*scale)+"px;width:"+(35*scale)+"px;height:"+(132*scale)+"px;background-color:"+bandColours[1]+"'> </div>"
+	+"<div style='position:absolute;top:"+(16*scale)+"px;left:"+(522*scale)+"px;width:"+(35*scale)+"px;height:"+(132*scale)+"px;background-color:"+bandColours[2]+"'> </div>"
+	+"<div style='position:absolute;top:"+(16*scale)+"px;left:"+(590*scale)+"px;width:"+(35*scale)+"px;height:"+(132*scale)+"px;background-color:"+bandColours[3]+"'> </div>"
+	+"<div style='position:absolute;top:"+(00*scale)+"px;left:"+(680*scale)+"px;width:"+(35*scale)+"px;height:"+(163*scale)+"px;background-color:"+bandColours[4]+"'> </div>"
+	+"</div>";
+}
+function zenerDiodeHTML(breakdown) {
+	scale=0.075;
+	return "<div style='position:relative;width:"+(1024*scale)+";height:"+(163*scale)+";display:inline-block;'><img style='width:"+(1024*scale)+";position:absolute;top:"+(-108*scale)+"px;left:0px;' src='rr.png' />"
+	+"<div style='position:absolute;top:"+(00*scale)+"px;left:"+(265*scale)+"px;width:"+(510*scale)+"px;height:"+(163*scale)+"px;background-color:"+"red"+"'> </div>"
+	+"<div style='position:absolute;top:"+(00*scale)+"px;left:"+(680*scale)+"px;width:"+(50*scale)+"px;height:"+(163*scale)+"px;background-color:"+"black"+"'> </div>"
+	+"<div style='position:absolute;top:"+(07*scale)+"px;left:"+(297*scale)+"px;width:"+(50*scale)+"px;height:"+(163*scale)+"px;color:"+"white"+";font-family: sans-serif; font-size: 7pt'>" + (breakdown).toFixed(3 - Math.round(breakdown).toString().length) + "V" + "</div>"
+	+"</div>";
+}
+function SVG_HTML(width, height) {
+
+}
+
+function resistorSVG(resistance, svg) {
+	resistor = svg.group();
+	bandColours=resistorColours(resistance);
+	scale=0.075;
+	//resistor.element('title').words('value');
+	resistor.image('rr.png').scale(scale,0,0).translate(0, -108*scale);
+	resistor.rect(35*scale, 163*scale).translate(365*scale, 0).fill(bandColours[0]);
+	resistor.rect(35*scale, 132*scale).translate(460*scale, 16*scale).fill(bandColours[1]);
+	resistor.rect(35*scale, 132*scale).translate(522*scale, 16*scale).fill(bandColours[2]);
+	resistor.rect(35*scale, 132*scale).translate(590*scale, 16*scale).fill(bandColours[3]);
+	resistor.rect(35*scale, 163*scale).translate(680*scale, 0).fill(bandColours[4]);
+	return resistor;
+}
+function zenerDiodeSVG(breakdown, svg) {
+	zener = svg.group();
+	scale=0.075;
+	//zener.element('title').words('value');
+	zener.image('rr.png').scale(scale,0,0).translate(0, -108*scale);
+	zener.rect(510*scale, 163*scale).translate(265*scale, 0).fill("red");
+	zener.rect(50*scale, 163*scale).translate(680*scale, 0).fill("black");
+	zener
+		.text((breakdown).toFixed(3 - Math.round(breakdown).toString().length) + "V")
+		.attr({'font-family': 'sans-serif', 'fill': 'white', 'font-size': '7pt'})
+		.translate(297*scale, -35*scale)
+	return zener;
+}
+function meterSVG(type, svg) {
+	meter = svg.group();
+	//meter.image('rr.png').scale(scale,0,0).translate(0, -108*scale);
+	meter.rect(140, 2).translate(-70, -1).fill("gray");
+	meter.rect(100, 40).translate(-50, -20).fill("white").stroke("black");
+	meter.rect(75, 32).translate(-45, -16).fill("black");
+	meter
+		.text((0).toFixed(4 - Math.round(0).toString().length))
+		.attr({'font-family': 'Segment7Standard, monospace', 'fill': type == "V" ? 'red' : 'orange', 'font-size': '23.5pt'})
+		.translate(-45, -29)
+	meter
+		.text(type == "V" ? "V" : "mA")
+		.attr({'font-family': 'sans-serif', 'fill': 'black', 'font-size': '9pt'})
+		.translate(30, -20)
+	return meter;
+}
+
+function switchSVG(on, svg) {
+	sw = svg.group();
+	sw.image(on ? 'DPDT1.png' : 'DPDT0.png').scale(0.5).translate(-35, -42);
+	sw.click(function() {switchClick(this);});
+	return sw;
+}
+
+function switchClick(svg) {
+	if(currentTool == "select" && (component = components.find(c => c.svg == svg))) {
+		//console.log(svg);
+		//console.log(component);
+		component.on = !component.on;
+		svg.find('image')[0].load(component.on ? 'DPDT1.png' : 'DPDT0.png');
+		reCalc();
+	}
+}
+
+function wireDraw() {
+	holder = document.getElementById('SVG');
+	rightStop = holder.clientWidth > 800 ? holder.clientWidth - 150: holder.clientWidth - 93;
+	draw = SVG().addTo('#SVG').size(holder.clientWidth, holder.clientHeight);
+	//draw.rect(100,100);
+	mainWireType = 'uncut';
+	draw.path("M 30 "+(holder.clientHeight - 30)+" L 30 150 C 30 120 50 100 80 100").attr(styles.main);
+	mainWire = [draw.path("M 80 100 L "+rightStop+" 100").attr(styles.main)];
+	if(holder.clientWidth <= 800) {
+		document.getElementById('door').style.top = holder.clientHeight - 270;
+		draw.path("M "+(holder.clientWidth-88)+" "+(holder.clientHeight - 262)+" c 20 0 40 -30 40 -40 V 150 c 0 -25 -25 -50 -50 -50").attr(styles.main);
+		eol = EOL_SVG(draw).rotate(90,0,0).translate(holder.clientWidth-24, holder.clientHeight - 450);
+	} else {
+		eol = EOL_SVG(draw).translate(holder.clientWidth - 304, 74);
+	}
+	regions = [
+		{reg: {top: 90, bot: 110, left: 80, right: rightStop}, actsOn: mainWire, tasks: ['cut', 'strip'], name: 'mainWire'}
+	];
+}
+function EOL_SVG(svg) {
+	eol = svg.group();
+	if(alarmSpec.EOLseries == 0 && alarmSpec.EOLshunt == Infinity) return eol;
+	if(alarmSpec.hideReadouts) return eol;
+	eol.rect(120, 56).fill("#777777");
+	if(alarmSpec.EOLseries > 0) resistorSVG(alarmSpec.EOLseries, eol).translate(20, 30);
+	if(alarmSpec.EOLshunt < Infinity) resistorSVG(alarmSpec.EOLshunt, eol).translate(20, 14).rotate(-25);
+	eol.path("M 0 26 c 10 0 10 10 20 10 "+(alarmSpec.EOLseries == 0 ? "l" : "m")+" 78 0 c 10 0 10 -10 20 -10 H 120").attr(styles.red)
+	eol.path("M 0 24 c 20 0 20 -20 40 -20 h 55 c 10 0 10 20 20 20 H 120").attr(styles.black)
+	eol.text(
+		 (alarmSpec.EOLshunt == Infinity ? "" : "SHN="+(alarmSpec.EOLshunt/1000).toPrecision(3)+"kΩ ")
+		+(alarmSpec.EOLseries == 0 ? "" : "SER="+alarmSpec.EOLseries.toPrecision(3)+"Ω")
+	).attr({'font-family': 'sans-serif', 'fill': 'white', 'font-size': '7pt'}).translate(5, 40)
+	return eol;
+}
+
+currentTool = 'select';
+currentParams = {};
+highlights = [];
+highlightStyle={fill: 'rgba(0,0,255,0.2)', stroke: 'blue', 'stroke-width': '1px'};
+regions = [];
+
+function task(which, params) {
+	currentParams = params || {};
+	currentTool = which;
+	var cursor = document.getElementById('toolCursor');
+	cursor.style.display = which == 'select' ? 'none' : 'block';
+
+	if(which == 'cut') {
+		cursor.src = 'cutters.png';
+		cursor.style.width = '100px';
+		cursor.style.marginLeft = '-50px';
+		cursor.style.marginTop = '0';
+	}
+	if(which == 'strip') {
+		cursor.src = 'strippers.png';
+		cursor.style.width = '100px';
+		cursor.style.marginLeft = '-50px';
+		cursor.style.marginTop = '0';
+	}
+	if(which == 'tap') {
+		cursor.src = 'tap.png';
+		cursor.style.width = '50px';
+		cursor.style.marginLeft = '-25px';
+		cursor.style.marginTop = '-15';
+	}
+	if(which == 'wire1') {
+		cursor.src = 'alligator_clip_'+params.colourName+'_wire.png';
+		cursor.style.width = '80px';
+		cursor.style.marginLeft = '0px';
+		cursor.style.marginTop = '-15';
+	}
+	if(which == 'clip1') {
+		cursor.src = 'alligator_clip_missing_open.png';
+		cursor.style.width = '80px';
+		cursor.style.marginLeft = '0px';
+		cursor.style.marginTop = '-25';
+	}
+	if(which == 'join') {
+		cursor.src = 'join.png';
+		cursor.style.width = '40px';
+		cursor.style.marginLeft = '-35px';
+		cursor.style.marginTop = '-38px';
+	}
+	if(which == 'resistor') {
+		cursor.src = 'rr.png';
+		cursor.style.width = '76.8px';
+		cursor.style.marginLeft = '-38.4px';
+		cursor.style.marginTop = '-14px';
+	}
+	if(which == 'switch') {
+		cursor.src = 'DPDT1.png';
+		cursor.style.width = '70.5';
+		cursor.style.marginLeft = '-35px';
+		cursor.style.marginTop = '-42px';
+	}
+	if(which == 'voltmeter' || which == 'ammeter') {
+		cursor.src = which + '.png';
+		cursor.style.width = '142px';
+		cursor.style.marginLeft = '-71px';
+		cursor.style.marginTop = '-22px';
+	}
+	if(which == 'zener') {
+		cursor.src = 'rr.png';
+		cursor.style.width = '76.8px';
+		cursor.style.marginLeft = '-38.4px';
+		cursor.style.marginTop = '-14px';
+	}
+	if(which == 'pot') {
+		cursor.src = 'potentiometer.png';
+		cursor.style.width = '100px';
+		cursor.style.marginLeft = '-50px';
+		cursor.style.marginTop = '-50px';
+	}
+
+}
+function mouseMove(e) {
+	//console.log(e.clientX, e.clientY);
+	highlights.forEach(v=>v.remove());
+	highlights = [];
+
+	document.getElementById('toolCursor').style.left = e.clientX;
+	document.getElementById('toolCursor').style.top = e.clientY;
+
+	var i;
+	for(i in regions) {
+		if(!regions[i].tasks.includes(currentTool)) continue;
+		var reg = regions[i].reg;
+		if(e.clientY > reg.top && e.clientY < reg.bot && e.clientX > reg.left && e.clientX < reg.right) {
+			regions[i].highlight = draw.rect(reg.right-reg.left, reg.bot-reg.top).translate(reg.left,reg.top).attr(highlightStyle);
+			highlights.push(regions[i].highlight);
+		}
+	}
+}
+
+function docClick(e) {
+	highlights.forEach(v=>v.remove());
+	highlights = [];
+
+	var i;
+	for(i in regions) {
+		if(!regions[i]) {
+			console.log(regions, i);
+			continue;
+		}
+		if(!regions[i].tasks.includes(currentTool)) continue;
+		var reg = regions[i].reg;
+		if(e.clientY > reg.top && e.clientY < reg.bot && e.clientX > reg.left && e.clientX < reg.right) {
+			doTask[currentTool](regions[i]);
+		}
+	}
+	if(currentTool == "wire1" || currentTool == "wire2" || currentTool == "clip1" || currentTool == "clip2") {
+		var closestEndpoint = false;
+		for(i in endpoints) {
+			if((currentTool == "clip1" || currentTool == "clip2") && !['clip','wire'].includes(endpoints[i].type)) continue;
+			if(
+				(endpoints[i].posY - e.clientY)**2 + (endpoints[i].posX - e.clientX)**2 < 2500
+				&& (!closestEndpoint || (endpoints[i].posY - e.clientY)**2 + (endpoints[i].posX - e.clientX)**2 < (closestEndpoint.posY - e.clientY)**2 + (closestEndpoint.posX - e.clientX)**2)
+			) {
+				closestEndpoint = endpoints[i];
+			}
+		}
+		if(closestEndpoint && (currentTool == "wire1" || currentTool == "wire2") && !['clip','port'].includes(closestEndpoint.type)) {
+			showSoldering(closestEndpoint.posX, closestEndpoint.posY, closestEndpoint.angle);
+		}
+		if(!closestEndpoint) {
+			endpoints.push(closestEndpoint = {component: currentTool.substr(0,4), type: currentTool.substr(0,4), posX: e.clientX, posY: e.clientY, angle: undefined});
+		}
+		if(currentTool == "wire1") {
+			currentParams.endpoint1 = closestEndpoint;
+			currentTool = "wire2";
+		}
+		else if(currentTool == "wire2") {
+			addWire(closestEndpoint, currentParams);
+			task("select");
+		}
+		else if(currentTool == "clip1") {
+			currentParams.endpoint1 = closestEndpoint;
+			currentTool = "clip2";
+		}
+		else if(currentTool == "clip2") {
+			addClip(closestEndpoint, currentParams);
+			task("select");
+		}
+		return;
+	}
+
+	if(currentTool == "join") {
+		var closestEndpoint = false;
+		for(i in endpoints) {
+			if((currentTool == "join") && !['wire'].includes(endpoints[i].type)) continue;
+			if(
+				(endpoints[i].posY - e.clientY)**2 + (endpoints[i].posX - e.clientX)**2 < 2500
+				&& (!closestEndpoint || (endpoints[i].posY - e.clientY)**2 + (endpoints[i].posX - e.clientX)**2 < (closestEndpoint.posY - e.clientY)**2 + (closestEndpoint.posX - e.clientX)**2)
+			) {
+				closestEndpoint = endpoints[i];
+			}
+		}
+		if(!closestEndpoint) {
+			endpoints.push(closestEndpoint = {component: currentTool.substr(0,4), type: 'port', posX: e.clientX, posY: e.clientY, angle: undefined});
+		}
+		addJoin(closestEndpoint, currentParams);
+		task("select");
+	}
+	if(currentTool == "resistor") {
+		addResistor(e.clientX, e.clientY, currentParams);
+		task("select");
+	}
+	if(currentTool == "zener") {
+		addZenerDiode(e.clientX, e.clientY, currentParams);
+		task("select");
+	}
+	if(currentTool == "switch") {
+		addSwitch(e.clientX, e.clientY, currentParams);
+		task("select");
+	}
+	if(currentTool == "voltmeter") {
+		addMeter(e.clientX, e.clientY, currentParams);
+		task("select");
+	}
+	if(currentTool == "ammeter") {
+		addMeter(e.clientX, e.clientY, currentParams);
+		task("select");
+	}
+	if(currentTool == "pot") {
+		addPot(e.clientX, e.clientY, currentParams);
+		task("select");
+	}
+}
+
+function showSoldering(x, y, angle) {
+	var img = document.createElement("IMG");
+	img.src = "iron.png";
+	img.className = "soldering";
+	img.style.top = y - 324;
+	img.style.left = x;
+	img.style.position = 'fixed';
+	document.body.appendChild(img);
+	draw.ellipse(10,5).fill("gray").rotate(angle).translate(x-5,y-2.5);
+	setTimeout(function(){
+		document.querySelectorAll('.soldering').forEach(e => e.remove());
+	}, 700);
+}
+function degree(angle) {
+  return angle * (Math.PI / 180);
+}
+
+function addWire(endpoint2, params) {
+	//console.log(endpoint2, params);
+	endpoint1 = params.endpoint1;
+	var wire = draw.group();
+	angleShift1 = 180; if(isNaN(endpoint1.angle)) {angleShift1=0; endpoint1.angle=0;}
+	angleShift2 = 180; if(isNaN(endpoint2.angle)) {angleShift2=0; endpoint2.angle=0;}
+
+	stripLength = 7;
+
+	wire.path(
+		  "M "+(endpoint1.posX+Math.cos(degree(endpoint1.angle+angleShift1))*stripLength)+" "+(endpoint1.posY+Math.sin(degree(endpoint1.angle+angleShift1))*stripLength)
+		+" C "+(endpoint1.posX+Math.cos(degree(endpoint1.angle+angleShift1))*60)+" "+(endpoint1.posY+Math.sin(degree(endpoint1.angle+angleShift1))*60)
+		+  " "+(endpoint2.posX+Math.cos(degree(endpoint2.angle+angleShift2))*60)+" "+(endpoint2.posY+Math.sin(degree(endpoint2.angle+angleShift2))*60)
+		+  " "+(endpoint2.posX+Math.cos(degree(endpoint2.angle+angleShift2))*stripLength)+" "+(endpoint2.posY+Math.sin(degree(endpoint2.angle+angleShift2))*stripLength)
+		).attr({stroke: params.colour, 'stroke-width': '4px', fill: 'none'});
+	wire.path("M "+endpoint1.posX+" "+endpoint1.posY+" L "+(endpoint1.posX+Math.cos(degree(endpoint1.angle+angleShift1))*stripLength)+" "+(endpoint1.posY+Math.sin(degree(endpoint1.angle+angleShift1))*stripLength)).attr(styles.bare);
+	wire.path("M "+endpoint2.posX+" "+endpoint2.posY+" L "+(endpoint2.posX+Math.cos(degree(endpoint2.angle+angleShift2))*stripLength)+" "+(endpoint2.posY+Math.sin(degree(endpoint2.angle+angleShift2))*stripLength)).attr(styles.bare);
+	wires.push({type: 'wire', colour: params.colour, endpoint1: endpoint1, endpoint2: endpoint2, svg: wire});
+	components.forEach(v=>v.svg.front());
+	reCalc();
+}
+function addClip(endpoint2, params) {
+	//console.log(endpoint2, params);
+	endpoint1 = params.endpoint1;
+	angleShift1 = 180; if(isNaN(endpoint1.angle)) {angleShift1=0; endpoint1.angle=0;}
+	angleShift2 = 180; if(isNaN(endpoint2.angle)) {angleShift2=0; endpoint2.angle=0;}
+	var clip = draw.group();
+	clip.path(
+		  "M "+(endpoint1.posX+Math.cos(degree(endpoint1.angle+angleShift1))*68)+" "+(endpoint1.posY+Math.sin(degree(endpoint1.angle+angleShift1))*68)
+		+" C "+(endpoint1.posX+Math.cos(degree(endpoint1.angle+angleShift1))*160)+" "+(endpoint1.posY+Math.sin(degree(endpoint1.angle+angleShift1))*160)
+		+  " "+(endpoint2.posX+Math.cos(degree(endpoint2.angle+angleShift2))*160)+" "+(endpoint2.posY+Math.sin(degree(endpoint2.angle+angleShift2))*160)
+		+  " "+(endpoint2.posX+Math.cos(degree(endpoint2.angle+angleShift2))*68)+" "+(endpoint2.posY+Math.sin(degree(endpoint2.angle+angleShift2))*68)
+		).attr({stroke: params.colour, 'stroke-width': '4px', fill: 'none'});
+	clip.image('alligator_clip_'+params.colourName+(endpoint1.type=='clip'?"":"")+'.png').scale(80/458,48,92).rotate(endpoint1.angle+angleShift1+2, 48, 92).translate(endpoint1.posX - 48, endpoint1.posY - 92);
+	clip.image('alligator_clip_'+params.colourName+(endpoint1.type=='clip'?"":"")+'.png').scale(80/458,48,92).rotate(endpoint2.angle+angleShift2+2, 48, 92).translate(endpoint2.posX - 48, endpoint2.posY - 92);
+	wires.push({type: 'clip', colour: params.colour, endpoint1: endpoint1, endpoint2: endpoint2, svg: clip});
+	components.forEach(v=>v.svg.front());
+	reCalc();
+}
+function addJoin(endpoint, params) {
+	angleShift = 180; if(isNaN(endpoint.angle)) {angleShift=0; endpoint.angle=240;}
+	centre = {x: 40, y: 80};
+	var svg = draw.image('join.png').scale(40/96,centre.x,centre.y).rotate(endpoint.angle+angleShift-240, centre.x, centre.y).translate(endpoint.posX-centre.x, endpoint.posY-centre.y);
+	endpoints.push(endpoint2 = {component: "join", type: 'port', posX: endpoint.posX-Math.sin(degree(endpoint.angle+angleShift+10))*10, posY: endpoint.posY+Math.cos(degree(endpoint.angle+angleShift+10))*10, angle: endpoint.angle+angleShift});
+	components.push(join = {type: 'join', svg: svg, endpoints: [endpoint, endpoint2], resistance: 0});
+	endpoint.component = join;
+	endpoint2.component = join;
+	//draw.circle(10).translate(endpoint.posX-5, endpoint.posY-5);
+	//draw.circle(10).translate(endpoint.posX-Math.sin(degree(endpoint.angle+angleShift+10))*13-5, endpoint.posY+Math.cos(degree(endpoint.angle+angleShift+10))*13-5);
+	reCalc();
+}
+function addResistor(x, y, params) {
+	resistor = resistorSVG(params.resistance, draw);
+	resistor.translate(x-38.4,y-5.9);
+	endpoints.push(endpoint1 = {component: "res", type: 'wire', posX: x-38.4, posY: y, angle: 0});
+	endpoints.push(endpoint2 = {component: "res", type: 'wire', posX: x+39.4, posY: y, angle: 180});
+	components.push(resComponent = {type: 'resistor', svg: resistor, endpoints: [endpoint1, endpoint2], resistance: params.resistance});
+	endpoint1.component = resComponent;
+	endpoint2.component = resComponent;
+	reCalc();
+}
+function addZenerDiode(x, y, params) {
+	zener = zenerDiodeSVG(params.breakdown, draw);
+	zener.translate(x-38.4,y-5.9);
+	endpoints.push(endpoint1 = {component: "zener", type: 'wire', posX: x-38.4, posY: y, angle: 0});
+	endpoints.push(endpoint2 = {component: "zener", type: 'wire', posX: x+42.4, posY: y, angle: 180});
+	components.push(zenerComponent = {type: 'zener', svg: zener, endpoints: [endpoint1, endpoint2], breakdown: params.breakdown});
+	endpoint1.component = zenerComponent;
+	endpoint2.component = zenerComponent;
+	reCalc();
+}
+function addMeter(x, y, params) {
+	meter = meterSVG(params.type, draw);
+	meter.translate(x, y);
+	endpoints.push(endpoint1 = {component: "meter", type: 'wire', posX: x-70, posY: y, angle: 0});
+	endpoints.push(endpoint2 = {component: "meter", type: 'wire', posX: x+70, posY: y, angle: 180});
+	components.push(meterComponent = {type: 'meter', svg: meter, endpoints: [endpoint1, endpoint2], meterType: params.type});
+	endpoint1.component = meterComponent;
+	endpoint2.component = meterComponent;
+
+}
+function addSwitch(x, y, params) {
+	sw = switchSVG(true, draw);
+	sw.translate(x, y);
+	endpoints.push(endpoint1COM = {component: "2P2T", "tag": "COM1", type: 'wire', posX: x-33, posY: y-1, angle: -4});
+	endpoints.push(endpoint2COM = {component: "2P2T", "tag": "COM2", type: 'wire', posX: x+35, posY: y-5, angle: 176});
+	endpoints.push(endpoint1NC = {component: "2P2T", "tag": "NC1", type: 'wire', posX: x-33, posY: y+21, angle: -4});
+	endpoints.push(endpoint2NC = {component: "2P2T", "tag": "NC2", type: 'wire', posX: x+35, posY: y+18, angle: 176});
+	endpoints.push(endpoint1NO = {component: "2P2T", "tag": "NO1", type: 'wire', posX: x-33, posY: y-24, angle: -4});
+	endpoints.push(endpoint2NO = {component: "2P2T", "tag": "NO2", type: 'wire', posX: x+35, posY: y-27, angle: 176});
+	components.push(swComponent = {type: '2P2T', svg: sw, endpoints: [endpoint1COM, endpoint2COM, endpoint1NC, endpoint2NC, endpoint1NO, endpoint2NO], on: true});
+	endpoint1COM.component = swComponent;
+	endpoint1NC.component = swComponent;
+	endpoint1NO.component = swComponent;
+	endpoint2COM.component = swComponent;
+	endpoint2NC.component = swComponent;
+	endpoint2NO.component = swComponent;
+	reCalc();
+}
+function addPot(x, y, params) {
+	pot = draw.image('potentiometer.png').scale(100/546, 0, 0).translate(x-50,y-50);
+	//draw.circle(10).translate(x-25, y+34);
+	//draw.circle(10).translate(x-35, y+27);
+	//draw.circle(10).translate(x-45, y+20);
+	endpoints.push(endpoint1 = {component: "pot", type: 'wire', posX: x-40, posY: y+25, angle: -30});
+	endpoints.push(endpoint2 = {component: "pot", type: 'wire', posX: x-30, posY: y+32, angle: -30});
+	endpoints.push(endpoint3 = {component: "pot", type: 'wire', posX: x-20, posY: y+39, angle: -30});
+	components.push(potComponent = {type: 'pot', svg: pot, endpoints: [endpoint1, endpoint2, endpoint3], high: params.high, low: params.low, percent: 0});
+	endpoint1.component = potComponent;
+	endpoint2.component = potComponent;
+	endpoint3.component = potComponent;
+
+	document.getElementById('potSliders').innerHTML += "<input type='range' step='any' min='0' max='1' style='width:240px' id='potSlide_"+components.length+"' /><span id='potReadout_"+components.length+"'><br />";
+	document.getElementById("potSlide_"+components.length).addEventListener("input", function() {potSlide(potComponent, this)});
+	document.getElementById("potSlide_"+components.length).dataset.id=components.length;
+	reCalc();
+}
+function potSlide(pot, slider) {
+	pot.percent = slider.value;
+	var res = pot.low + (pot.high - pot.low) * pot.percent;
+	document.getElementById("potReadout_"+slider.dataset.id).innerHTML = (res>=1000 ? (res/1000).toPrecision(3) + "k" : res.toPrecision(3)) + "&Omega;";
+	reCalc();
+}
+
+styles = {
+	red: {'stroke': '#FF0000', 'stroke-width': '4px', fill: 'none'},
+	black: {'stroke': '#000000', 'stroke-width': '4px', fill: 'none'},
+	main: {'stroke': '#CCCC88', 'stroke-width': '8px', fill: 'none'},
+	bare: {'stroke': '#999999', 'stroke-width': '2.5px', fill: 'none'}
+}
+
+doTask = {
+	cut: function(reg) {
+		console.log(reg);
+		holder = document.getElementById('SVG');
+		rightStop = holder.clientWidth > 800 ? holder.clientWidth - 150: holder.clientWidth - 93;
+
+		if(reg.name == 'mainWire') {
+			reg.actsOn[0].remove();
+			draw.path("M 80 100 L 150 100").attr(styles.main);
+			draw.path("M 500 100 L "+rightStop+" 100").attr({'stroke': '#CCCC88', 'stroke-width': '8px'});
+			mainWire = [draw.path("M 80 100 L 300 100").attr(styles.main),
+						draw.path("M 350 100 L "+rightStop+" 100").attr(styles.main)];
+			regions = [
+				{reg: {top: 90, bot: 110, left: 80, right: 300}, actsOn: [mainWire[0]], tasks: ['strip'], name: 'mainLeft'},
+				{reg: {top: 90, bot: 110, left: 350, right: rightStop}, actsOn: [mainWire[1]], tasks: ['strip'], name: 'mainRight'}
+			];
+		}
+
+		if(reg.name == 'mainBlack') {
+			reg.actsOn[0].remove();
+			regions = regions.filter(v=>v!==reg);
+			regions.forEach(r=>{if(r.name=="mainBlackLeft" || r.name=="mainBlackRight") {r.tasks=['strip'];}})
+		}
+		if(reg.name == 'mainRed') {
+			reg.actsOn[0].remove();
+			regions = regions.filter(v=>v!==reg);
+			regions.forEach(r=>{if(r.name=="mainRedLeft" || r.name=="mainRedRight") {r.tasks=['strip'];}})
+		}
+		eol.front();
+		reCalc();
+	},
+
+	strip: function(reg) {
+		holder = document.getElementById('SVG');
+		rightStop = holder.clientWidth > 800 ? holder.clientWidth - 150: holder.clientWidth - 93;
+
+		if(reg.name == 'mainWire') {
+			reg.actsOn[0].remove();
+			draw.path("M 80 100 L 150 100").attr(styles.main);
+			draw.path("M 500 100 L "+rightStop+" 100").attr({'stroke': '#CCCC88', 'stroke-width': '8px'});
+			draw.path("M 150 99  C 200 99  200 50  250 50 ").attr(styles.black);
+			draw.path("M 150 101 C 200 101 200 150 250 150").attr(styles.red);
+			draw.path("M 500 99  C 450 99  450 50  400 50 ").attr(styles.black);
+			draw.path("M 500 101 C 450 101 450 150 400 150").attr(styles.red);
+
+			regions = [
+				{reg: {top: 40, bot: 60, left: 250, right: 400}, actsOn: [draw.path("M 250 50 L 400 50").attr(styles.black)], tasks: ['cut'], name: 'mainBlack'},
+				{reg: {top: 140, bot: 160, left: 250, right: 400}, actsOn: [draw.path("M 250 150 L 400 150").attr(styles.red)], tasks: ['cut'], name: 'mainRed'},
+				{reg: {top: 40, bot: 60, left: 250, right: 300}, actsOn: [draw.path("M 250 50 L 300 50").attr(styles.black)], tasks: ['tap'], name: 'mainBlackLeft'},
+				{reg: {top: 140, bot: 160, left: 250, right: 300}, actsOn: [draw.path("M 250 150 L 300 150").attr(styles.red)], tasks: ['tap'], name: 'mainRedLeft'},
+				{reg: {top: 40, bot: 60, left: 350, right: 400}, actsOn: [draw.path("M 350 50 L 400 50").attr(styles.black)], tasks: ['tap'], name: 'mainBlackRight'},
+				{reg: {top: 140, bot: 160, left: 350, right: 400}, actsOn: [draw.path("M 350 150 L 400 150").attr(styles.red)], tasks: ['tap'], name: 'mainRedRight'}
+			];
+			eol.front();
+		}
+		if(reg.name == 'mainLeft') {
+			regions = regions.filter(v=>v!==reg);
+			reg.actsOn[0].remove();
+			draw.path("M 150 99  C 200 99  200 50  250 50 ").attr(styles.black);
+			draw.path("M 150 101 C 200 101 200 150 250 150").attr(styles.red);
+			regions = regions.concat([
+				{reg: {top: 40, bot: 60, left: 250, right: 300}, actsOn: [draw.path("M 250 50 L 300 50").attr(styles.black)], tasks: ['strip'], name: 'mainBlackLeft'},
+				{reg: {top: 140, bot: 160, left: 250, right: 300}, actsOn: [draw.path("M 250 150 L 300 150").attr(styles.red)], tasks: ['strip'], name: 'mainRedLeft'}
+			]);
+		}
+		if(reg.name == 'mainRight') {
+			regions = regions.filter(v=>v!==reg);
+			reg.actsOn[0].remove();
+			draw.path("M 500 99  C 450 99  450 50  400 50 ").attr(styles.black);
+			draw.path("M 500 101 C 450 101 450 150 400 150").attr(styles.red);
+			regions = regions.concat([
+				{reg: {top: 40, bot: 60, left: 350, right: 400}, actsOn: [draw.path("M 350 50 L 400 50").attr(styles.black)], tasks: ['strip'], name: 'mainBlackRight'},
+				{reg: {top: 140, bot: 160, left: 350, right: 400}, actsOn: [draw.path("M 350 150 L 400 150").attr(styles.red)], tasks: ['strip'], name: 'mainRedRight'}
+			]);
+		}
+		if(reg.name == 'mainRedRight') {
+			regions = regions.filter(v=>v!==reg);
+			reg.actsOn[0].remove();
+			draw.path("M 370 150 L 400 150").attr(styles.red);
+			draw.path("M 350 150 L 370 150").attr(styles.bare);
+			endpoints.push({component: reg.name, type: 'wire', posX: 350, posY: 150, angle: 0});
+		}
+		if(reg.name == 'mainRedLeft') {
+			regions = regions.filter(v=>v!==reg);
+			reg.actsOn[0].remove();
+			draw.path("M 250 150 L 280 150").attr(styles.red);
+			draw.path("M 280 150 L 300 150").attr(styles.bare);
+			endpoints.push({component: reg.name, type: 'wire', posX: 300, posY: 150, angle: 180});
+		}
+		if(reg.name == 'mainBlackRight') {
+			regions = regions.filter(v=>v!==reg);
+			reg.actsOn[0].remove();
+			draw.path("M 370 50 L 400 50").attr(styles.black);
+			draw.path("M 350 50 L 370 50").attr(styles.bare);
+			endpoints.push({component: reg.name, type: 'wire', posX: 350, posY: 50, angle: 0});
+		}
+		if(reg.name == 'mainBlackLeft') {
+			regions = regions.filter(v=>v!==reg);
+			reg.actsOn[0].remove();
+			draw.path("M 250 50 L 280 50").attr(styles.black);
+			draw.path("M 280 50 L 300 50").attr(styles.bare);
+			endpoints.push({component: reg.name, type: 'wire', posX: 300, posY: 50, angle: 180});
+		}
+		reCalc();
+	},
+
+	tap: function(reg) {
+		tap = draw.image('tap.png').translate(reg.reg.left, reg.reg.top - 19).scale(50/108);
+
+		task('select');
+		reg.tasks = [];
+		endpoints.push(endpoint = {component: reg.name, type: 'port', posX: reg.reg.left+25, posY: reg.reg.top, angle: 180});
+		components.push({
+			type: "tap",
+			svg: tap,
+			endpoints: [endpoint],
+			resistance: 0
+		});
+		reCalc();
+	}
+}
+
+components = [];
+wires = [];
+endpoints = [];
+
+
+function analyse(switchAndEOL) {
+	var nodes = buildCircuitGraph(switchAndEOL);
+
+	console.log(nodeDeepCopy(nodes));
+	//while(simplifyDeadEnds(nodes) || simplifySeriesR(nodes) || simplifyParallelR(nodes)) {console.log(nodeDeepCopy(nodes));}
+	while(collapseWiredNodes(nodes) || simplifyDeadEnds(nodes)) {console.log(nodeDeepCopy(nodes));}
+
+	contPSolved = nodes.find(n=>n.component=="controller+");
+	contNSolved = nodes.find(n=>n.component=="controller-");
+
+	if(false && contNSolved.links.length == 1 && contPSolved.links.length == 1 && contNSolved.links[0].to == contPSolved.id) {
+		console.log("Equivalent resistance = " + contNSolved.links[0].res);
+		return contNSolved.links[0].res;
+	} else if(false && contNSolved.links.length == 0 && contPSolved.links.length == 0) {
+		console.log("Equivalent resistance = Open Circuit");
+		return Infinity;
+	} else {
+		if(alarmSpec.sourceType == "I") {
+			alert("Solving circuits containing zener diodes and driven by a single current source has not been implemented yet.");
+			return Infinity;
+		}
+		console.log("Could not solve circuit by equivalent resistance.  Falling back on Gauss-Seidel numerical.");
+		contPSolved.setV = alarmSpec.voltageSource;
+		contNSolved.setV = 0;
+		insertInternalRIntoGraph(nodes);
+		console.log(nodeDeepCopy(nodes));
+		solveGaussSeidel(nodes, 0.0001);
+		nMeasured = nodes.find(n=>n.component=="controller-measured");
+		return alarmSpec.internalR / (alarmSpec.voltageSource / nMeasured.V - 1);
+	}
+}
+
+function collapseWiredNodes(nodes) {
+	for(i in nodes) {
+		if(nodes[i].terminal) continue; // Don't collapse out a terminal node
+		if(nodes[i].links.filter(l => l.res == 0).length == 0) continue; // Don't collapse unless a wire connects this to another node
+		neighbour = getNode(nodes, nodes[i].links.find(l => l.res == 0).to);
+		nodes[i].links = nodes[i].links.filter(l => l.to != neighbour.id);
+		neighbour.links = neighbour.links.filter(l => l.to != nodes[i].id);
+		nodes[i].links.forEach(l => getNode(nodes, l.to).links.filter(ll => ll.to == nodes[i].id).forEach(ll => ll.to = neighbour.id)); // Redirect all links to nodes[i] to neighbour
+		neighbour.links = neighbour.links.concat(nodes[i].links); // Add all of nodes[i]'s links to neighbour
+		nodes.splice(i,1);
+		return true;
+	}
+	return false;
+}
+
+function simplifySeriesR(nodes) {
+	for(i in nodes) {
+		if(!nodes[i].terminal && nodes[i].links.length == 2) {
+			if(('res' in nodes[i].links[0]) && ('res' in nodes[i].links[1])) { // Two Resistors / Wires
+				var newRes = nodes[i].links[0].res + nodes[i].links[1].res;
+				getNode(nodes, nodes[i].links[0].to).links.find(l=>l.to==nodes[i].id).res = newRes;
+				getNode(nodes, nodes[i].links[0].to).links.find(l=>l.to==nodes[i].id).to = nodes[i].links[1].to;
+				getNode(nodes, nodes[i].links[1].to).links.find(l=>l.to==nodes[i].id).res = newRes;
+				getNode(nodes, nodes[i].links[1].to).links.find(l=>l.to==nodes[i].id).to = nodes[i].links[0].to;
+				nodes.splice(i,1);
+				return true;
+			} else if(('res' in nodes[i].links[0]) && nodes[i].links[0].res == 0) { // One wire [0], one other link
+				if('breakdown' in nodes[i].links[1]) {
+					getNode(nodes, nodes[i].links[0].to).links.find(l=>l.to==nodes[i].id).breakdown = nodes[i].links[1].breakdown;
+				}
+				if('forward' in nodes[i].links[1]) {
+					getNode(nodes, nodes[i].links[0].to).links.find(l=>l.to==nodes[i].id).forward = nodes[i].links[1].forward;
+				}
+				delete nodes[i].links[0].res;
+				delete getNode(nodes, nodes[i].links[0].to).links.find(l=>l.to==nodes[i].id).res;
+				getNode(nodes, nodes[i].links[0].to).links.find(l=>l.to==nodes[i].id).to = nodes[i].links[1].to;
+				getNode(nodes, nodes[i].links[1].to).links.find(l=>l.to==nodes[i].id).to = nodes[i].links[0].to;
+				nodes.splice(i,1);
+				return true;
+			} else if(('res' in nodes[i].links[1]) && nodes[i].links[1].res == 0) { // One wire [1], one other link
+				if('breakdown' in nodes[i].links[0]) {
+					getNode(nodes, nodes[i].links[1].to).links.find(l=>l.to==nodes[i].id).breakdown = nodes[i].links[0].breakdown;
+				}
+				if('forward' in nodes[i].links[0]) {
+					getNode(nodes, nodes[i].links[1].to).links.find(l=>l.to==nodes[i].id).forward = nodes[i].links[0].forward;
+				}
+				delete nodes[i].links[1].res;
+				delete getNode(nodes, nodes[i].links[1].to).links.find(l=>l.to==nodes[i].id).res;
+				getNode(nodes, nodes[i].links[0].to).links.find(l=>l.to==nodes[i].id).to = nodes[i].links[1].to;
+				getNode(nodes, nodes[i].links[1].to).links.find(l=>l.to==nodes[i].id).to = nodes[i].links[0].to;
+				nodes.splice(i,1);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+function simplifyParallelR(nodes) {
+	for(i in nodes) {
+		linked = nodes[i].links.map(l=>l.to);
+		for(j in linked) {
+			for(k in linked) {
+				if(j <= k) break;
+				if(linked[j] == linked[k]) {
+					// Nodes[i] has at least 2 links to the same node
+					if(nodes[i].links.filter(l=>l.to==linked[j]).filter(l => 'res' in l).length < 2) break;
+					// At least 2 of these links are resistors
+					newRes = 1 / nodes[i].links.filter(l=>l.to==linked[j]).filter(l => 'res' in l).map(l=>1 / l.res).reduce((a,v)=>a+v);
+					getNode(nodes, linked[j]).links = getNode(nodes, linked[j]).links.filter(l=>l.to!=nodes[i].id || !('res' in l)).concat({to: nodes[i].id, res: newRes});
+					nodes[i].links = nodes[i].links.filter(l=>l.to!=linked[j] || !('res' in l)).concat({to: linked[j], res: newRes});
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+function simplifyDeadEnds(nodes) {
+	for(i in nodes) {
+		if(!nodes[i].terminal && nodes[i].links.length == 1) { // Remove dead end
+			getNode(nodes, nodes[i].links[0].to).links = getNode(nodes, nodes[i].links[0].to).links.filter(l=>l.to!=nodes[i].id);
+			nodes.splice(i,1);
+			return true;
+		}
+		for(j in nodes[i].links) { // Remove links to self
+			if(nodes[i].links[j].to == nodes[i].id) {
+				nodes[i].links.splice(j,1);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+function solveGaussSeidel(nodes, epsilon) {
+	for(i in nodes) {
+		if('setV' in nodes[i]) {
+			nodes[i].V = nodes[i].setV;
+			nodes[i].links.filter(l => l.res == 0).map(l => getNode(nodes, l.to)).forEach(n => {
+				if('setV' in n && Math.abs(n.setV - nodes[i].setV) > epsilon) {
+					alert("Cannot solve: two unequal set voltages ("+n.setV+"V and "+nodes[i].setV+"V) are short-circuited together.");
+					return;
+				}
+				n.setV = nodes[i].setV;
+				n.V = nodes[i].setV;
+			});
+		} else {
+			nodes[i].V = 0;
+		}
+		//nodes[i].links.filter(l => l.res == 0).map(l => getNode(nodes, l.to)).filter(n => 'setV' in n).map(n => n.setV)
+	}
+
+	maxChange = Infinity;
+	iterations = 0;
+
+	console.log(nodes.map(n => n.V));
+	while(maxChange > epsilon) {
+		iterations++;
+		if(iterations > 15000) {
+			console.log("Cannot solve.");
+			break;
+		}
+
+		maxChange = 0;
+		for(i in nodes) {
+			for(j in nodes[i].links) {
+				if('res' in nodes[i].links[j]) {
+					nodes[i].links[j].res_effective = nodes[i].links[j].res;
+				} else if('breakdown' in nodes[i].links[j]) {
+					var deltaV = nodes[i].V - getNode(nodes, nodes[i].links[j].to).V;
+					if(deltaV < 0 ^ nodes[i].links[j].forward) // Forward biased; no resistance
+						nodes[i].links[j].res_effective = 0;
+					else if(Math.abs(deltaV) < Math.abs(nodes[i].links[j].breakdown)) // Reverse biased below breakdown: insulator
+						nodes[i].links[j].res_effective = Infinity;
+					else if(!('res_effective' in nodes[i].links[j]) // Reverse biased above breakdown - set test resistance
+						|| nodes[i].links[j].res_effective == 0
+						|| nodes[i].links[j].res_effective == Infinity
+					)
+						nodes[i].links[j].res_effective = 1000000;
+					else // Reverse biased above breakdown - tweak test resistance
+						nodes[i].links[j].res_effective /= Math.sqrt(Math.abs(deltaV / nodes[i].links[j].breakdown));
+				}
+			}
+
+			var wired = nodes[i].links.filter(l => l.res_effective == 0);
+			if('setV' in nodes[i]) {
+				newV = nodes[i].setV;
+			} else if(nodes[i].links.length == 0) {
+				newV = undefined;
+			} else if(wired.length == 0) {
+				newV = nodes[i].links.filter(l => l.res_effective != 0).map(l => getNode(nodes, l.to).V / l.res_effective).reduce((a, b) => a + b, 0)
+						/ nodes[i].links.filter(l => l.res_effective != 0).map(l => 1 / l.res_effective).reduce((a, b) => a + b, 0);
+			} else {
+				newV = wired.map(l => getNode(nodes, l.to).V).reduce((a, b) => a + b, 0) / wired.length;
+				// Possibly add additional short circuit checking logic here.
+			}
+			if(newV !== undefined)
+				maxChange = Math.max(maxChange, Math.abs(newV - nodes[i].V));
+			nodes[i].V = newV;
+		}
+		if('debugNumerical' in window) {
+			console.log(nodes.map(n => n.V));
+			console.log(nodes.map(n => n.links.map(l => l.res_effective)));
+		}
+	}
+
+	// Solve currents, add V / I onto main graph
+	for(i in window.nodes) {
+		delete window.nodes[i].V;
+	}
+
+	for(i in nodes) {
+		var global_node = window.nodes[nodes[i].id];
+		if(!global_node) continue;
+		global_node.V = nodes[i].V;
+		for(j in nodes[i].links) {
+			var deltaV = nodes[i].V - getNode(nodes, nodes[i].links[j].to).V;
+			if(Math.abs(deltaV) < epsilon)
+				nodes[i].links[j].I = 0;
+			else
+				nodes[i].links[j].I = deltaV / nodes[i].links[j].res_effective;
+
+			if(nodes[i].component == "controller-measured") continue;
+			var global_link = global_node.links.find(l => l.to == nodes[i].links[j].to);
+			if(global_link) {
+				global_link.I = nodes[i].links[j].I;
+				if(global_link_to = window.nodes[global_link.to].links.find(l => l.to == i))
+					global_link_to.I = -nodes[i].links[j].I;
+			}
+		}
+	}
+
+	if(window.nodes.find(n => n.component == "controller+").links.length > 0)
+		window.nodes.find(n => n.component == "controller+").links[0].I = nodes.find(n => n.component == "controller+").links[0].I;
+	window.nodes.find(n => n.component == "controller+").V = nodes.find(n => n.component == "controller-measured").V;
+	// Propogate V / I back to all nodes on main graph
+	var changed = true;
+	while(changed) {
+		changed = false;
+		for(i in window.nodes) {
+			if(!('V' in window.nodes[i]) || window.nodes[i].V == undefined) {
+				for(j in window.nodes[i].links) {
+					if(
+						'V' in window.nodes[window.nodes[i].links[j].to]
+						&& window.nodes[window.nodes[i].links[j].to].V != undefined
+						&& 'res' in window.nodes[i].links[j]
+						&& window.nodes[i].links[j].res != undefined && window.nodes[i].links[j].res < 10000000
+					) {
+						window.nodes[i].V = window.nodes[window.nodes[i].links[j].to].V;
+						changed = true;
+						break;
+					}
+				}
+			}
+			if(!window.nodes[i].terminal && window.nodes[i].links.filter(l => !('I' in l) || l.I == undefined || l.I == NaN).length == 1) {
+				var sumI = window.nodes[i].links.filter(l => ('I' in l) && l.I != undefined && l.I != NaN).map(l => l.I).reduce((a,b) => a+b, 0);
+				var undefinedLink = window.nodes[i].links.find(l => !('I' in l) || l.I == undefined || l.I == NaN);
+				undefinedLink.I = -sumI;
+				window.nodes[undefinedLink.to].links.find(l => l.to == i).I = sumI;
+				changed = true;
+				break;
+			}
+			for(j in window.nodes[i].links) {
+				if((!('I' in window.nodes[i].links[j]) || window.nodes[i].links[j].I == undefined || window.nodes[i].links[j].I == NaN)
+					&& ('res' in window.nodes[i].links[j]) && window.nodes[i].links[j].res != undefined
+					&& window.nodes[i].links[j].res != 0
+				) {
+					var deltaV = window.nodes[i].V - window.nodes[window.nodes[i].links[j].to].V;
+					if(deltaV == NaN) continue;
+					if(Math.abs(deltaV) < epsilon)
+						window.nodes[i].links[j].I = 0;
+					else
+						window.nodes[i].links[j].I = deltaV / window.nodes[i].links[j].res;
+
+					changed = true;
+					break;
+				}
+			}
+		}
+	}
+
+	if('breaknow' in window) return;
+	//HACKY CODE that SHOULD NOT BE NECESSARY BUT IT IS GAHHH
+	var ammeters_simple = nodes.flatMap(n => n.links).filter(l => l.tag == 'ammeter');
+	var ammeters_display = window.nodes.flatMap(n => n.links).filter(l => l.tag == 'ammeter');
+	for(i in ammeters_simple) {
+		if(i < ammeters_display.length && (!('I' in ammeters_display) || ammeters_display.I == undefined || ammeters_display.I == NaN))
+			ammeters_display[i].I = ammeters_simple[i].I;
+	}
+}
+
+function insertInternalRIntoGraph(nodes) {
+	contP = nodes.find(n => n.component == 'controller+');
+	contMID = Math.max(...nodes.map(n => n.id)) + 1;
+	nodes.push(contM = {
+		component: 'controller-measured',
+		id: contMID,
+		links: contP.links.concat({to: contP.id, res: alarmSpec.internalR}),
+		terminal: true
+	});
+	for(i in contP.links) {
+		getNode(nodes, contP.links[i].to).links.forEach(l => {
+			if(l.to == contP.id) l.to = contMID;
+		});
+	}
+	contP.links = [{to: contMID, res: alarmSpec.internalR}];
+}
+
+function buildCircuitGraph(switchAndEOL) {
+	nodes = [];
+	for(i in endpoints) {
+		nodes.push(endpoints[i]);
+		endpoints[i].links = [];
+		for(j in wires) {
+			if(wires[j].endpoint1 == endpoints[i]) {
+				endpoints[i].links.push({to: wires[j].endpoint2, res: 0});
+			}
+			if(wires[j].endpoint2 == endpoints[i]) {
+				endpoints[i].links.push({to: wires[j].endpoint1, res: 0});
+			}
+		}
+		for(j in components) {
+			if(components[j].endpoints.includes(endpoints[i])) {
+				if(components[j].type == 'resistor') {
+					var res = components[j];
+					if(res.endpoints[0] == endpoints[i]) endpoints[i].links.push({to: res.endpoints[1], res: res.resistance, VS: 0, IS: 0});
+					if(res.endpoints[1] == endpoints[i]) endpoints[i].links.push({to: res.endpoints[0], res: res.resistance, VS: 0, IS: 0});
+				}
+				if(components[j].type == 'meter') {
+					var meter = components[j];
+					var res = meter.meterType == "V" ? Infinity : 1;
+					var tag = meter.meterType == "V" ? "voltmeter" : "ammeter";
+					if(meter.endpoints[0] == endpoints[i]) endpoints[i].links.push({to: meter.endpoints[1], res: res, tag: tag, component: components[j]});
+					if(meter.endpoints[1] == endpoints[i]) endpoints[i].links.push({to: meter.endpoints[0], res: res});
+				}
+				if(components[j].type == '2P2T') {
+					var sw = components[j]; // 0:COM1,   1:COM2,   2:NC1,   3:NC2,   4:NO1,   5:NO2
+					if(sw.endpoints[0] == endpoints[i]) endpoints[i].links.push({to: sw.on ? sw.endpoints[4] : sw.endpoints[2], res: 0});
+					if(sw.endpoints[1] == endpoints[i]) endpoints[i].links.push({to: sw.on ? sw.endpoints[5] : sw.endpoints[3], res: 0});
+					if(sw.endpoints[2] == endpoints[i] && !sw.on) endpoints[i].links.push({to: sw.endpoints[0], res: 0});
+					if(sw.endpoints[3] == endpoints[i] && !sw.on) endpoints[i].links.push({to: sw.endpoints[1], res: 0});
+					if(sw.endpoints[4] == endpoints[i] && sw.on) endpoints[i].links.push({to: sw.endpoints[0], res: 0});
+					if(sw.endpoints[5] == endpoints[i] && sw.on) endpoints[i].links.push({to: sw.endpoints[1], res: 0});
+				}
+				if(components[j].type == 'zener') {
+					var zener = components[j];
+					if(zener.endpoints[0] == endpoints[i]) endpoints[i].links.push({to: zener.endpoints[1], breakdown: zener.breakdown, forward: true});
+					if(zener.endpoints[1] == endpoints[i]) endpoints[i].links.push({to: zener.endpoints[0], breakdown: zener.breakdown, forward: false});
+				}
+				if(components[j].type == 'join') {
+					var join = components[j];
+					if(join.endpoints[0] == endpoints[i]) endpoints[i].links.push({to: join.endpoints[1], res: join.resistance, VS: 0, IS: 0});
+					if(join.endpoints[1] == endpoints[i]) endpoints[i].links.push({to: join.endpoints[0], res: join.resistance, VS: 0, IS: 0});
+				}
+				if(components[j].type == 'pot') {
+					var pot = components[j];
+					if(pot.endpoints[0] == endpoints[i]) {
+						endpoints[i].links.push({to: pot.endpoints[1], res: pot.low + (pot.high - pot.low) * pot.percent, VS: 0, IS: 0});
+						//endpoints[i].links.push({to: pot.endpoints[2], res: pot.high - pot.low, VS: 0, IS: 0});
+					}
+					if(pot.endpoints[1] == endpoints[i]) {
+						endpoints[i].links.push({to: pot.endpoints[0], res: pot.low + (pot.high - pot.low) * pot.percent, VS: 0, IS: 0});
+						endpoints[i].links.push({to: pot.endpoints[2], res: (pot.high - pot.low) * (1 - pot.percent), VS: 0, IS: 0});
+					}
+					if(pot.endpoints[2] == endpoints[i]) {
+						endpoints[i].links.push({to: pot.endpoints[1], res: (pot.high - pot.low) * (1 - pot.percent), VS: 0, IS: 0});
+						//endpoints[i].links.push({to: pot.endpoints[0], res: pot.high - pot.low, VS: 0, IS: 0});
+					}
+				}
+			}
+		}
+	}
+
+	nodes.push(contP = {component: "controller+"});	contPi = nodes.length-1;
+	nodes.push(contN = {component: "controller-"});	contNi = nodes.length-1;
+	nodes.push(swP = {component: "switch+"});		swPi = nodes.length-1;
+	nodes.push(swN = {component: "switch-"});		swNi = nodes.length-1;
+	//switchAndEOL = Infinity;
+
+	if(regions.map(r=>r.name).includes("mainWire")) {
+		contP.links = [{to: swP, res: 0}];
+		contN.links = [{to: swN, res: 0}];
+		swP.links = [{to: contP, res: 0}];
+		swN.links = [{to: contN, res: 0}];
+	}
+	if(regions.map(r=>r.name).includes("mainBlack")) {
+		contN.links = [{to: swN, res: 0}];
+		swN.links = [{to: contN, res: 0}];
+	}
+	if(regions.map(r=>r.name).includes("mainRed")) {
+		contP.links = [{to: swP, res: 0}];
+		swP.links = [{to: contP, res: 0}];
+	}
+
+	if(!contP.links) contP.links = [];
+	if(!contN.links) contN.links = [];
+	if(!swP.links) swP.links = [];
+	if(!swN.links) swN.links = [];
+
+	contNEP = endpoints.filter(e=>e.component=="mainBlackLeft")[0];
+	if(contNEP) {
+		contNEP.links.push({to: contN, res: 0});
+		contN.links.push({to: contNEP, res: 0});
+	}
+	contPEP = endpoints.filter(e=>e.component=="mainRedLeft")[0];
+	if(contPEP) {
+		contPEP.links.push({to: contP, res: 0});
+		contP.links.push({to: contPEP, res: 0});
+	}
+	swNEP = endpoints.filter(e=>e.component=="mainBlackRight")[0];
+	if(swNEP) {
+		swNEP.links.push({to: swN, res: 0});
+		swN.links.push({to: swNEP, res: 0});
+	}
+	swPEP = endpoints.filter(e=>e.component=="mainRedRight")[0];
+	if(swPEP) {
+		swPEP.links.push({to: swP, res: 0});
+		swP.links.push({to: swPEP, res: 0});
+	}
+
+
+	swP.links.push({to: swN, res: switchAndEOL});
+	swN.links.push({to: swP, res: switchAndEOL});
+
+
+
+	for(i in nodes) {
+		nodes[i].id = i;
+		for(j in nodes[i].links) {
+			nodes[i].links[j].to = nodes.indexOf(nodes[i].links[j].to);
+		}
+	}
+
+	nodes.forEach(n=>{if(n.component == "controller-" || n.component == "controller+") n.terminal = true});
+	nodesCopy = nodeDeepCopy(nodes);
+
+	return nodesCopy;
+}
+
+function nodeDeepCopy(nodes) {
+	copy = [];
+	for(i in nodes) {
+		copy.push({
+			id: nodes[i].id, //i
+			component: nodes[i].component,
+			links: []
+		});
+		if('terminal' in nodes[i]) copy[i].terminal = nodes[i].terminal;
+		for(j in nodes[i].links) {
+			var l = {
+				to: nodes[i].links[j].to,
+			};
+			if('res' in nodes[i].links[j]) l.res = nodes[i].links[j].res;
+			if('tag' in nodes[i].links[j]) l.tag = nodes[i].links[j].tag;
+			if('component' in nodes[i].links[j]) l.component = nodes[i].links[j].component;
+			if('breakdown' in nodes[i].links[j]) l.breakdown = nodes[i].links[j].breakdown;
+			if('forward' in nodes[i].links[j]) l.forward = nodes[i].links[j].forward;
+			copy[i].links.push(l);
+		}
+	}
+	return copy;
+}
+
+function getNode(nodes, id) {
+	return nodes.find(n=>n.id == id);
+}
+
+function vis(nodes) {
+	console.log(nodes.map((n,i)=>(n.id?n.id:i)+"\t"+n.component).join("\n"));
+	console.log(nodes.map((n,i)=>n.links.map(l=>(n.id?n.id:i)+"\t"+l.to+"\tR="+l.res).join("\n")).join("\n"));
+}
+
+function solveGraphCurrents(nodes, partitions, vReduced, currentSources) {
+	for(i in partitions) {
+		for(j in partitions[i]) {
+			nodes[partitions[i][j]].voltage = vReduced[i];
+		}
+	}
+	for(i in nodes) {
+		for(j in nodes[i].links) {
+			nodes[i].links[j].current = (nodes[i].voltage - nodes[nodes[i].links[j].to].voltage) / nodes[i].links[j].res;
+		}
+	}
+	for(i in currentSources) {
+		currentSources[i][0].current = currentSources[i][1];
+	}
+	sumsKCL = [];
+	for(i in partitions) {
+		sum = 0;
+		for(j in partitions[i]) {
+			for(k in nodes[partitions[i][j]].links) {
+				if(!isNaN(nodes[partitions[i][j]].links[k].current))
+					sum += nodes[partitions[i][j]].links[k].current;
+			}
+		}
+		sumsKCL.push(sum);
+	}
+	return sumsKCL;
+}
+
+function reduceMatrixR(matrixR, partitions) {
+	reduced = [];
+	for(i in partitions) {
+		reduced.push([]);
+		for(j in partitions) {
+			cEntry = 0;
+			for(k in partitions[i]) {
+				for(l in partitions[j]) {
+					cEntry += 1 / matrixR[partitions[i][k]][partitions[j][l]];
+				}
+			}
+			reduced[reduced.length-1].push(i == j ? Infinity : 1 / cEntry);
+		}
+	}
+	return reduced;
+}
+function vFromReduced(n, partitions, vReduced) {
+	var v = Array(n);
+	for(i in partitions) {
+		for(j in partitions[i]) {
+			v[partitions[i][j]] = vReduced[i];
+		}
+	}
+	return v;
+}
+function solveCurrents(matrixR, voltages) {
+	currents = [];
+	for(i in matrixR) {
+		currents.push([]);
+		for(j in matrixR) {
+			currents[currents.length-1].push(matrixR[i][j] == 0 ? 0 : (voltages[i]-voltages[j]) / matrixR[i][j]);
+		}
+	}
+	return currents;
+}
+
+function partitionUnWired(matrixR) {
+	allNodes = [...Array(nodes.length).keys()];
+	partitioned = [];
+	while(allNodes.length>0) {
+		var wired = wiredTo(matrixR, allNodes[0], new Set());
+		partitioned.push(Array.from(wired));
+		allNodes = allNodes.filter(n=>!wired.has(n));
+	}
+	return partitioned;
+}
+function wiredTo(matrixR, nodeIdx, lookedAt) {
+	ret = new Set([nodeIdx]);
+	for(i in matrixR) {
+		i = parseInt(i);
+		if(lookedAt.has(i)) continue;
+		if(matrixR[i][nodeIdx] == 0) ret = new Set([...ret, ...wiredTo(matrixR, i, ret)]);
+	}
+	return ret;
+}
+
+function reCalc() {
+	document.getElementById('hiddenStatus').style.display = alarmSpec['hideReadouts'] ? 'block' : 'none';
+	var res = analyse(alarmSpec.doorOpen ^ alarmSpec.NC ? 1 / (1 / alarmSpec.EOLshunt + 1 / alarmSpec.EOLseries) : alarmSpec.EOLshunt);
+	if(alarmSpec.sourceType == "I") {
+		currentSource = alarmSpec.currentSource;
+		document.getElementById('supplyLabel').innerHTML = "Supply Current";
+		document.getElementById('supplyUnit').innerHTML = "mA";
+		document.getElementById('supplyReadout').innerHTML = res == Infinity ? "0.0000" : formatNumber(currentSource*1000,5);
+		document.getElementById('contR').innerHTML = res == Infinity ? "OC" : formatNumber(res,5);
+		document.getElementById('contV').innerHTML = res == Infinity ? "-----" : formatNumber(res * currentSource,5);
+		document.getElementById('contS').innerHTML =
+			inReg(alarmSpec.regOK, res*currentSource) ? "OKAY"
+			: (inReg(alarmSpec.regAlarm, res*currentSource) ? "ALARM"
+			: (res*currentSource < alarmSpec.regAlarm[0] && res*currentSource < alarmSpec.regOK[0] ? "SC"
+			: (res*currentSource > alarmSpec.regAlarm[1] && res*currentSource > alarmSpec.regOK[1] ? "OC" : "TAMPER")));
+		document.getElementById('hiddenStatus').innerHTML =
+			inReg(alarmSpec.regOK, res*currentSource) ? "OK - No Alarm"
+			: (inReg(alarmSpec.regAlarm, res*currentSource) ? "ALARM"
+			: (res*currentSource < alarmSpec.regAlarm[0] && res*currentSource < alarmSpec.regOK[0] ? "ALARM"
+			: (res*currentSource > alarmSpec.regAlarm[1] && res*currentSource > alarmSpec.regOK[1] ? "ALARM" : "ALARM")));
+		document.getElementById('contS').style.color = inReg(alarmSpec.regOK, res*currentSource) ? "#88FF44" : "red";
+	} else {
+		var vdd = alarmSpec.voltageSource;
+		var vMeasured = res == Infinity ? vdd : vdd * (res / (res + alarmSpec.internalR));
+		document.getElementById('supplyLabel').innerHTML = "Supply Voltage";
+		document.getElementById('supplyUnit').innerHTML = "V";
+		document.getElementById('supplyReadout').innerHTML = formatNumber(vdd,5);
+		document.getElementById('contR').innerHTML = res == Infinity ? "OC" : formatNumber(res,5);
+		document.getElementById('contV').innerHTML = formatNumber(vMeasured,5);
+		document.getElementById('contS').innerHTML =
+			inReg(alarmSpec.regOK, vMeasured) ? "OKAY"
+			: (inReg(alarmSpec.regAlarm, vMeasured) ? "ALARM"
+			: (vMeasured < alarmSpec.regAlarm[0] && vMeasured < alarmSpec.regOK[0] ? "SC"
+			: (vMeasured > alarmSpec.regAlarm[1] && vMeasured > alarmSpec.regOK[1] ? "OC" : "TAMPER")));
+		document.getElementById('hiddenStatus').innerHTML =
+			inReg(alarmSpec.regOK, vMeasured) ? "OK - No Alarm"
+			: (inReg(alarmSpec.regAlarm, vMeasured) ? "ALARM"
+			: (vMeasured < alarmSpec.regAlarm[0] && vMeasured < alarmSpec.regOK[0] ? "ALARM"
+			: (vMeasured > alarmSpec.regAlarm[1] && vMeasured > alarmSpec.regOK[1] ? "ALARM" : "ALARM")));
+		document.getElementById('contS').style.color = inReg(alarmSpec.regOK, vMeasured) ? "#88FF44" : "red";
+		document.getElementById('hiddenStatus').style.color = inReg(alarmSpec.regOK, vMeasured) ? "white" : "red";
+	}
+	for(i in nodes) {
+		if(voltmeter = nodes[i].links.find(l => l.tag == "voltmeter")) {
+			var value = nodes[i].V - nodes[voltmeter.to].V;
+			value = formatNumber(value, 4);
+			if(!('V' in nodes[i]) || nodes[i].V == undefined) value = "OC";
+			if(!('V' in nodes[voltmeter.to]) || nodes[voltmeter.to].V == undefined) value = "OC";
+			voltmeter.component.svg.find('text')[0].text(value);
+		}
+		if(ammeter = nodes[i].links.find(l => l.tag == "ammeter")) {
+			var value = ammeter.I * 1000;
+			if(!('I' in ammeter) || ammeter.I == undefined || Number.isNaN(ammeter.I) || Number.isNaN(value)) value = 0;
+			value = formatNumber(value, 4);
+			ammeter.component.svg.find('text')[0].text(value);
+		}
+	}
+
+}
+function formatNumber(n,k) {
+	if(n < 0) k--;
+	var ret = n.toFixed(k-1).length > n.toPrecision(k).length ? n.toPrecision(k) : n.toFixed(k-1);
+	if(ret.includes("e")) return (0).toFixed(k-1);
+	return ret;
+}
+function inReg(reg, v) {
+	return v>=reg[0] && v <=reg[1];
+}
+
+function openCloseDoor() {
+	alarmSpec.doorOpen = !alarmSpec.doorOpen;
+	if(alarmSpec.doorOpen) {
+		document.getElementById('contact_bottom_img').style.visibility = 'hidden';
+		document.getElementById('door_img').src = 'door_open.png';
+	} else {
+		document.getElementById('contact_bottom_img').style.visibility = 'visible';
+		document.getElementById('door_img').src = 'door_closed.png';
+	}
+	reCalc();
+}
+
+if(!('alarmSpec' in window)) {
+	alarmSpec = {
+		sourceType: "V",
+		currentSource: 0.025,
+		voltageSource: 12,
+		internalR: 500,
+		EOLseries: 50,
+		EOLshunt: 500,
+		regOK: [0.5, 1.5],
+		regAlarm: [5,7],
+		doorOpen: false,
+		NC: true,
+		hideReadouts: false
+	};
+}
+if(!('immutable' in alarmSpec)) {
+	getParams = Object.fromEntries(
+		window.location.search
+			.substr(1)
+			.split("&")
+			.map(s => s.split("="))
+			.filter(s => Object.hasOwn(alarmSpec, s[0]))
+			.map(s => [s[0], Array.isArray(alarmSpec[s[0]])
+				? s[1].split(",").map(x => parseFloat(x))
+				: alarmSpec[s[0]].constructor(s[1])]
+			)
+	);
+	for(i in getParams) {
+		alarmSpec[i] = getParams[i];
+	}
+	//document.getElementById('hiddenStatus').style.display = alarmSpec['hideReadouts'] ? 'block' : 'none';
+}
+
+
+</script>
+<style>
+	@font-face {
+		font-family: Segment7Standard;
+		src: url("Segment7Standard.otf") format("opentype");
+	}
+
+	.tool img {
+		width: 150px;
+	}
+	.tool {
+		display: inline-block;
+		width:150px;
+		text-align:center;
+	}
+	html, body {
+		margin:0;
+		padding:0;
+		height:100%;
+		border:none
+	}
+	.controller {
+		height: 190px;
+		width: 250px;
+		background-color: #666666;
+		border: 2px solid black;
+		color: white;
+	}
+	.controller table td {
+		color: white;
+	}
+	.controller table td div {
+		font-family: Segment7Standard, monospace;
+		font-size: 18pt;
+		color: #88FF44;
+		background-color: black;
+		border: 2px inset #666666;
+		width: 80px;
+		text-align: right;
+	}
+</style>
+</head>
+<body onload='wireDraw();reCalc();' onmousemove='mouseMove(event);' onclick='docClick(event);' style='overflow:hidden;'>
+<img style='position:absolute;display:none;z-index:1000;pointer-events: none;' id='toolCursor' />
+<div style='position:absolute;top:0;left:0;right:340px;height:100%;' id='SVG'>
+
+</div>
+<div style='position:absolute;top:0;right:0;width:340px;height:100%;overflow:auto;border-left:2px solid black;background-color: #EEEEEE;padding-left:15px;'>
+
+<h3>Tools</h3>
+<div class='tool' onclick='task("cut");'><img style='height:140px;width:auto;' src='cutters.png' /><br />Cut</div>
+<div class='tool' onclick='task("strip");'><img style='height:140px;width:auto;' src='strippers.png' /><br />Strip</div>
+<!--div class='tool'><img style='height:140px;width:auto;' src='multimeter2_no_leads.png' /><br />Multimeter</div-->
+<h3>Connectors</h3>
+<div class='tool' onclick='task("tap");'><img style='height:60px;width:auto;' src='tap_straight.png' /><br />Tap</div>
+<div class='tool' onclick='task("join");event.stopPropagation();'><img style='height:60px;width:auto;' src='join.png' /><br />Join</div>
+<h3>Wires</h3>
+<div class='tool'><img onclick='task("clip1",{colour: "#191919", colourName: "black"});event.stopPropagation();' src='alligator_clip_black.png' /></div>
+<div class='tool'><img onclick='task("clip1",{colour: "#DE0000", colourName: "red"});event.stopPropagation();' src='alligator_clip_red.png' /></div>
+<div class='tool'><img onclick='task("clip1",{colour: "#0FA300", colourName: "green"});event.stopPropagation();' src='alligator_clip_green.png' /></div>
+<div class='tool'><img onclick='task("clip1",{colour: "#F9F000", colourName: "yellow"});event.stopPropagation();' src='alligator_clip_yellow.png' /></div>
+<div class='tool'><img onclick='task("clip1",{colour: "#CECECE", colourName: "white"});event.stopPropagation();' src='alligator_clip_white.png' /></div>
+<div class='tool'><img onclick='task("wire1",{colour: "#191919", colourName: "black"});event.stopPropagation();' src='alligator_clip_black_wire.png' /></div>
+<div class='tool'><img onclick='task("wire1",{colour: "#DE0000", colourName: "red"});event.stopPropagation();' src='alligator_clip_red_wire.png' /></div>
+<div class='tool'><img onclick='task("wire1",{colour: "#0FA300", colourName: "green"});event.stopPropagation();' src='alligator_clip_green_wire.png' /></div>
+<div class='tool'><img onclick='task("wire1",{colour: "#F9F000", colourName: "yellow"});event.stopPropagation();' src='alligator_clip_yellow_wire.png' /></div>
+<div class='tool'><img onclick='task("wire1",{colour: "#CECECE", colourName: "white"});event.stopPropagation();' src='alligator_clip_white_wire.png' /></div>
+<h3>Switches</h3>
+<div class='tool'><img onclick='task("switch",{on: true});event.stopPropagation();' style='height:140px;width:auto;' src='DPDT1.png' /><br />Double-Pole Double-Throw</div>
+<h3>Meters</h3>
+<div class='tool'><img onclick='task("voltmeter",{type: "V"});event.stopPropagation();' style='height:44px;width:auto;' src='voltmeter.png' /><br />Voltmeter</div>
+<div class='tool'><img onclick='task("ammeter",{type: "A"});event.stopPropagation();' style='height:44px;width:auto;' src='ammeter.png' /><br />Ammeter</div>
+<h3>Potentiometers</h3>
+<div class='tool'><img onclick='task("pot",{low: 1, high: 1000, percent: 0});event.stopPropagation();' style='height:140px;width:auto;' src='potentiometer.png' /><br />1&Omega;-1k&Omega;</div>
+<div class='tool'><img onclick='task("pot",{low: 1000, high: 1000000, percent: 0});event.stopPropagation();'  style='height:140px;width:auto;' src='potentiometer.png' /><br />1k&Omega;-1M&Omega;</div>
+<div id='potSliders'></div>
+<h3>Zener Diodes</h3>
+<script>
+zenerVoltages = [3, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1, 10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47];
+for(i in zenerVoltages) {
+	document.write("<div style='display:inline-block;width:150px;' onclick='task(\"zener\",{breakdown: "+zenerVoltages[i]+"});event.stopPropagation();'>"+zenerVoltages[i].toPrecision(4)+"V "+zenerDiodeHTML(zenerVoltages[i])+"</div>");
+}
+</script>
+<h3>E24 Resistors</h3>
+<script>
+for(i=0;i<120;i++) {
+	if(i>=96)
+		document.write("<div style='display:inline-block;width:150px;' onclick='task(\"resistor\",{resistance: "+(10**(i/24)/10).toPrecision(3)+"});event.stopPropagation();'>"+(10**(i/24)/10000).toPrecision(3)+"k&Omega; "+resistorHTML(10**(i/24)/10)+"</div>");
+	else
+		document.write("<div style='display:inline-block;width:150px;' onclick='task(\"resistor\",{resistance: "+(10**(i/24)/10).toPrecision(3)+"});event.stopPropagation();'>"+(10**(i/24)/10).toPrecision(3)+"&Omega; "+resistorHTML(10**(i/24)/10)+"</div>");
+}
+</script>
+
+
+</div>
+
+<div style='position: absolute; left: 0; bottom: 0; ' class='controller'>
+<fieldset><legend>Zone 1</legend>
+<div style="position: absolute; background-color:#666666; width: 215px; height: 78px;top: 16px;left: 17px; text-align: center;font-size: 20pt;padding-top: 30px;display:hidden;" id='hiddenStatus'>Loading...</div>
+<table>
+<tr><td id='supplyLabel'>Supply Current</td><td><div id='supplyReadout'>25.0</div></td><td id='supplyUnit'>mA</td></tr>
+<tr><td>Line Voltage</td><td><div id='contV'>25.0</div></td><td>V</td></tr>
+<tr><td>Equiv. Res.</td><td><div id='contR'>25.0</div></td><td>&Omega;</td></tr>
+<tr><td>Alarm Status</td><td><div id='contS'>OK</div></td><td></td></tr>
+</table>
+</fieldset>
+</div>
+
+<div id='door' style='position:absolute;right:340px;top:80px;width: 200px;text-align:center;'>
+	<img src='contactsensor_top.png' style='width: 50%;' />
+	<img src='contactsensor_bottom.png' id='contact_bottom_img' style='width: 50%;' />
+	<img src='door_closed.png' id='door_img' style='width: 100%;' onclick='openCloseDoor();event.stopPropagation();' />
+
+</div>
+
+</body>
+</html>

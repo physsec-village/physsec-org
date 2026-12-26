@@ -205,6 +205,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/media", StaticFiles(directory=db.MEDIA_DIR, check_dir=False), name="media")
 
 app.include_router(root_router)
+# Match the gallery first, then serve the original simulator URLs and assets.
+app.mount("/games", StaticFiles(directory="static/games", html=True), name="games")
 app.include_router(form_router)
 app.include_router(store_router)
 app.include_router(store_webhook_router)

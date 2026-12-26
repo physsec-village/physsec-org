@@ -55,6 +55,8 @@ def talks_page(request: Request):
     return templates.TemplateResponse(request=request, name="pages/talks.html")
 
 
+@router.get("/bypass-games/", response_class=HTMLResponse, include_in_schema=False)
+@router.get("/games/", response_class=HTMLResponse, include_in_schema=False)
 @router.get("/games", response_class=HTMLResponse)
 def games_page(request: Request):
     return templates.TemplateResponse(request=request, name="pages/games.html")
