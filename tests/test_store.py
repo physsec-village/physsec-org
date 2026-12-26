@@ -56,7 +56,10 @@ def test_store_pages_render(client, catalog):
     assert "Practice responsibly." in collection.text
     assert "First paragraph." in collection.text
     assert "Second paragraph." in collection.text
-    assert '/static/images/store/byp004.webp' in detail.text
+    for page in (home, collection, detail):
+        assert 'src="/static/images/store/byp004.webp?v=2"' in page.text
+    stored = db.get_product_by_slug(product["slug"])
+    assert stored["images"][0]["url"] == "/static/images/store/byp004.webp"
     assert 'id="productVariant"' in detail.text
     assert "Blue" in detail.text and "Black" in detail.text
     assert "Pocket sized" in detail.text
@@ -198,7 +201,7 @@ def test_price_formatting_and_browser_catalog(catalog):
     assert available["price_cents"] == 1250
     assert available["available_stock"] == 4
     assert available["url"] == "/store/product/cross-key"
-    assert available["image"] == "/static/images/store/byp004.webp"
+    assert available["image"] == "/static/images/store/byp004.webp?v=2"
     assert "None" not in json.dumps(browser)
 
 

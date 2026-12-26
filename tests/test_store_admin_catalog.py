@@ -457,7 +457,7 @@ def test_images_are_uploaded_captioned_reordered_and_removed(
     )
     assert moved.status_code == 303
     assert [i["alt"] for i in _product("key")["images"]] == ["Stock photo", "Brass key"]
-    assert 'src="/static/images/store/kys001.webp"' in client.get("/store").text
+    assert 'src="/static/images/store/kys001.webp?v=2"' in client.get("/store").text
 
     removed = client.post(
         f"{base}/images/{images[0]['id']}/delete",
