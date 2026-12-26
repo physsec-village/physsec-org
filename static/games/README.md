@@ -10,9 +10,11 @@ The [2023 Village gallery](https://web.archive.org/web/20230822231423/https://ph
 
 The August 2021 Lock Bypass Village captures supplied [HID_button_pressed.png](https://web.archive.org/web/20210812140830id_/https://bypassvillage.org/games/combo/HID/HID_button_pressed.png), [marker.cur](https://web.archive.org/web/20210812102358id_/https://bypassvillage.org/games/combo/marker.cur) and [uv_light_off.png](https://web.archive.org/web/20210812063109id_/https://bypassvillage.org/games/combo/uv_light_off.png).
 
+The original game graphics archive supplied the open door, wire tap and five colour-specific open clip cursors.
+
 ## Artwork to replace
 
 Magenta and black checkerboards mark missing assets. Keep the displayed size and mouse hotspot when restoring them.
 
-- `alarm_wire/new/` uses placeholders for `DPDT0.png`, `door_open.png`, `iron.png` and `tap.png`. The five original `alligator_clip_{black,green,red,white,yellow}_open.png` cursors share `alligator_clip_missing_open.png` in the clip tool.
+- `alarm_wire/new/` uses placeholders for `DPDT0.png` and `iron.png`.
 - `combo/` uses a placeholder for `sausage.png`. The napkin and optional sausage cursors (`napkin.cur`, `sausage.cur`, `sausage.ani`) share `missing-cursor.png`.
