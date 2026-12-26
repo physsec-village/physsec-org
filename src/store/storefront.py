@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -127,6 +128,13 @@ class CollectionView:
         return tuple(group for group in self.groups if group.title)
 
 
+def _photo_url(url: str) -> str:
+    """Refresh cached bundled photos without changing stored catalog URLs."""
+    if re.fullmatch(r"/static/images/store/[a-z0-9]+\.webp", url):
+        return f"{url}?v=2"
+    return url
+
+
 def product_view(product: dict[str, Any]) -> ProductView:
     return ProductView(
         id=product["id"],
@@ -146,7 +154,9 @@ def product_view(product: dict[str, Any]) -> ProductView:
             )
             for variant in product["variants"]
         ),
-        images=tuple(product["images"]),
+        images=tuple(
+            {**image, "url": _photo_url(image["url"])} for image in product["images"]
+        ),
         memberships=tuple(product.get("memberships", ())),
     )
 
@@ -172,7 +182,7 @@ def collection_view(collection: dict[str, Any]) -> CollectionView:
         item_count=collection.get(
             "item_count", len({p.id for g in groups for p in g.products})
         ),
-        cover_url=collection.get("cover_url") or "",
+        cover_url=_photo_url(collection.get("cover_url") or ""),
         groups=groups,
     )
 
