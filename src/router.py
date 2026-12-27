@@ -13,6 +13,7 @@ SITEMAP_PATHS = (
     "/involved",
     "/content",
     "/contact",
+    "/games",
     "/materials",
     "/materials/wallet-card",
     "/forms/calls",

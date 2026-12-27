@@ -5,6 +5,7 @@
     <div class="footer-links">
         <a href="{{ url_for('about_us_page') }}">About</a>
         <a href="{{ url_for('get_involved_page') }}">Get Involved</a>
+        <a href="{{ url_for('games_page') }}">Games</a>
         {% if request.app.state.store_published or request.state.store_preview %}
             <a href="{{ url_for('store_page') }}">Store</a>
         {% else %}
