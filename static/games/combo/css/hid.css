@@ -16,18 +16,19 @@ html, body {
 }
 div.game-wrapper {
     display: flex;
-    height: 100vh;
-    height: 100lvh;
+    height: max(100%, 100vh);
+    height: max(100%, 100lvh);
     overflow-y: auto;
+    background-image: url(../wallpeper-bg.jpg);
+    background-repeat: repeat;
 }
 main {
     position: relative;
     display: flex;
     min-height: 100vh;
     min-height: 100lvh;
-    align-items: center;
+    align-items: safe center;
     justify-content: center;
-    background-image: url(../wallpeper-bg.jpg);
     flex-grow: 1;
 }
 .pinpad {
@@ -101,6 +102,7 @@ aside.sidebar {
     align-content: start;
     gap: 1rem;
     padding-inline: 2rem;
+    padding-block-end: 2rem;
     background-color: #f0f0f0;
     border-inline-start: 4pt solid black;
 }

@@ -117,7 +117,7 @@ function doUvTransfer(button, who = "user") {
             globalGameState.inkLevels[thisIndex] -= inkDifference * transferCoeff;
         }
         globalGameState.fingerInkLevel *= (1 - lossCoeff);
-        globalGameState.inkLevels[thisIndex] *- (1 - lossCoeff);
+        globalGameState.inkLevels[thisIndex] *= (1 - lossCoeff);
     } else {
         if(globalGameState.otherFingerInkLevel >= thisInkLevel) {
             globalGameState.otherFingerInkLevel -= inkDifference * transferCoeff;
@@ -127,7 +127,7 @@ function doUvTransfer(button, who = "user") {
             globalGameState.inkLevels[thisIndex] -= inkDifference * transferCoeff;
         }
         globalGameState.otherFingerInkLevel *= (1 - lossCoeff);
-        globalGameState.inkLevels[thisIndex] *- (1 - lossCoeff);
+        globalGameState.inkLevels[thisIndex] *= (1 - lossCoeff);
     }
 }
 
