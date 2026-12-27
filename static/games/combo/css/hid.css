@@ -1,0 +1,159 @@
+:root {
+    --clr-btn-label: #ababa9;
+    --clr-pinpad-body: #1f1f1f;
+    --clr-pinpad-centre: #191919;
+    --clr-lightbar-current: var(--clr-lightbar-default);
+    --clr-lightbar-default: red;
+}
+
+
+/* main, div.pinpad, div.pinpad * {
+    border: 0.5pt solid red;
+} */
+html, body {
+    margin: 0;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+div.game-wrapper {
+    display: flex;
+    height: max(100%, 100vh);
+    height: max(100%, 100lvh);
+    overflow-y: auto;
+    background-image: url(../wallpeper-bg.jpg);
+    background-repeat: repeat;
+}
+main {
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    min-height: 100lvh;
+    align-items: safe center;
+    justify-content: center;
+    flex-grow: 1;
+}
+.pinpad {
+    min-width: 40%;
+    min-height: max(40vw, 800px);
+    height: 60vh;
+    height: 60svh;
+    aspect-ratio: 403/572;
+    border-radius: 0.25rem;
+    /* background-image: url(../HID/hid_full_no_buttons.png); */
+    background-color: var(--clr-pinpad-body);
+    background-size: cover;
+    display: grid;
+    position: relative;
+    box-shadow: 10px 10px 10px;
+}
+.pinpad__lightbar-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% - 0.5rem);
+    height: 1.1rem;
+    margin: 0 0.25rem;
+    border-radius: 1rem;
+    background-color: var(--clr-pinpad-body);
+    display: flex;
+    justify-content: space-around;
+}
+.pinpad__lightbar {
+    background-color: var(--clr-lightbar-current);
+    flex-basis: 60%;
+    flex-grow: 0;
+    border-bottom-left-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+}
+.pinpad__button-container {
+    display: grid;
+    margin: 30% 15%;
+    padding-block: 1rem;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: repeat(8, 1fr);
+    background-color: var(--clr-pinpad-centre);
+}
+.pinpad__button-label {
+    color: var(--clr-btn-label);
+    font-size: 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pinpad__button {
+    min-height: 2.5rem;
+    background-image: url(../HID/HID_button_unpressed.png);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pinpad__button_pressed {
+    background-image: url("../HID/HID_button_pressed.png");
+}
+
+
+aside.sidebar {
+    flex-basis: 25%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: auto 2.5rem repeat(2, 9rem) 2.5rem repeat(2, 9rem);
+    align-content: start;
+    gap: 1rem;
+    padding-inline: 2rem;
+    padding-block-end: 2rem;
+    background-color: #f0f0f0;
+    border-inline-start: 4pt solid black;
+}
+
+aside.sidebar div.title {
+    grid-column-start: 1;
+    grid-column-end: -1;
+
+    h1 {
+        margin-block-end: 0;
+    }
+    p {
+        margin-block-start: 0.25rem;
+    }
+}
+
+aside.sidebar h2 {
+    grid-column-start: 1;
+    grid-column-end: -1;
+}
+
+.tool-tile {
+    border: 1pt solid black;
+    border-radius: 1rem;
+    padding: 0.25rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    text-align: center;
+    align-items: center;
+    justify-items: center;
+    cursor: pointer;
+}
+
+.tool-tile:hover {
+    background-color: rgba(133, 218, 255, 0.1);
+}
+
+.tool-tile img {
+    height: 4rem;
+}
+
+.the-following-day {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(80,80,80,0.4);
+}

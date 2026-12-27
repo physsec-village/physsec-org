@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>HID Keypad | Physical Security Village</title>
+    <script src="./js/hid.js"></script>
+    <link rel="stylesheet" href="css/hid.css">
+</head>
+
+<body>
+    <div class="game-wrapper">
+        <main>
+            <div class="pinpad">
+                <div class="pinpad__lightbar-container">
+                    <div class="pinpad__lightbar"></div>
+                </div>
+                <div class="pinpad__button-container">
+                </div>
+            </div>
+                <div class="the-following-day">
+                    <img src="nextday.png" alt="The following day...">
+                </div>
+        </main>
+        <aside class="sidebar">
+            <div class="title">
+                <h1>Pinpad Simulator</h1>
+                <p class="subtitle" aria-roledescription="subtitle">by the Physical Security Village</p>
+                <p>Use the tools below to find the right four-digit PIN. Enter the correct code, followed by '#' to open the door.</p>
+                <p>The light bar turns green when you've entered the correct code.</p>
+            </div>
+            <h2>Tools</h2>
+            <div class="tool-tile" data-tool="finger">
+                <img src='finger.png' />
+                <span>Enter Code</span>
+            </div>
+            <div class="tool-tile" data-tool="inkOne">
+                <img src='uv pen.png' />
+                <span>UV Marker</span>
+            </div>
+            <div class="tool-tile" data-tool="wipeOne">
+                <img src='napkin.png' />
+                <span>Wipe Button</span>
+            </div>
+            <h2>Actions</h2>
+            <div class="tool-tile" data-action="toggleUv">
+                <img src='uv_light_on.png' />
+                <span>Turn UV Light On</span>
+            </div>
+            <div class="tool-tile" data-action="inkAll">
+                <img src='UV_all_icon_brush_2.png' />
+                <span>Apply UV Ink to All</span>
+            </div>
+            <div class="tool-tile" data-action="wipeAll">
+                <img src='tissue.png' />
+                <span>Wipe Off All Ink</span>
+            </div>
+            <div class="tool-tile" data-action="waitCodeEntered">
+                <img src='wait1day.png' />
+                <span>Wait Until Code Entered</span>
+            </div>
+        </aside>
+    </div>
+</body>
+
+</html>
