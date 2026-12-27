@@ -373,6 +373,12 @@ nav.is-scrolled {
     top: calc(100% + 0.35rem);
 }
 
+@media (max-width: 1300px) {
+    .logo-wordmark {
+        display: none;
+    }
+}
+
 @media (max-width: 1020px) {
     .nav-links,
     .social-icons {
@@ -381,9 +387,5 @@ nav.is-scrolled {
 
     .hamburger {
         display: inline-flex;
-    }
-
-    .logo-wordmark span {
-        display: none;
     }
 }

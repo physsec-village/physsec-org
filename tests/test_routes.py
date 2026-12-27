@@ -52,29 +52,31 @@ class RouteStatusTests(unittest.TestCase):
         self.assertEqual(sitemap.status_code, 200)
         self.assertEqual(sitemap.headers["content-type"], "application/xml")
         self.assertIn("<loc>https://physsec.org/forms/volunteer</loc>", sitemap.text)
-        self.assertNotIn("<loc>https://physsec.org/games</loc>", sitemap.text)
+        self.assertIn("<loc>https://physsec.org/games</loc>", sitemap.text)
 
-    def test_games_page_is_live_but_not_publicly_advertised(self):
+    def test_games_page_is_linked_and_indexable(self):
         with TestClient(app) as client:
-            games = client.get("/games")
-            content = client.get("/content")
+            home = client.get("/").text
+            content = client.get("/content").text
+            for path in ("/games", "/games/", "/bypass-games/"):
+                games = client.get(path)
+                self.assertEqual(games.status_code, 200)
+                self.assertIn('<meta name="robots" content="index,follow"', games.text)
+                self.assertIn(
+                    '<link rel="canonical" href="https://physsec.org/games"', games.text
+                )
 
-        self.assertEqual(games.status_code, 200)
-        self.assertIn(
-            '<meta name="robots" content="noindex,follow"',
-            games.text,
-        )
-        self.assertIn('aria-controls="alarm-levels"', games.text)
-        self.assertEqual(content.status_code, 200)
-        self.assertNotIn('href="http://testserver/games"', content.text)
-        self.assertNotIn('href="/games"', content.text)
-        self.assertRegex(
-            content.text,
-            r'<div class="content-card-link content-card-disabled" '
-            r'aria-disabled="true">\s*<article class="content-card">\s*'
-            r'<h3>\s*Games\s*<span class="disabled-state">Soon</span>[\s\S]*'
-            r'<div class="content-card-footer">Coming soon</div>',
-        )
+        link = '<a href="http://testserver/games">Games</a>'
+        for section, end in (
+            ("nav-links", "</ul>"),
+            ("mobile-menu", "</div>"),
+            ("footer-links", "</div>"),
+        ):
+            with self.subTest(section=section):
+                block = home.split(f'class="{section}"', 1)[1].split(end, 1)[0]
+                self.assertIn(link, block)
+        self.assertIn('href="http://testserver/games" class="content-card-link"', content)
+        self.assertIn("Launch games", content)
 
     def test_healthz_is_served(self):
         with TestClient(app) as client:
